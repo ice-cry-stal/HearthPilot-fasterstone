@@ -1,0 +1,31 @@
+HearthPilot
+
+HearthSim/SabberStone, AGPL-3.0
+https://github.com/HearthSim/SabberStone
+Commit 1db6e2711a13b9061a5de2cd6fc4a00827203d6b.
+Copyright (C) 2017-2019 SabberStone Team, darkfriend77 and rnilva.
+
+Inherited components include HearthSim/HearthDb (MIT, copyright (c) 2016
+HearthSim) and xoroshiro128+ by David Blackman and Sebastiano Vigna (CC0 1.0).
+https://github.com/HearthSim/HearthDb
+
+KeyStarr/SoloStone, AGPL-3.0
+https://github.com/KeyStarr/SoloStone/commit/8f586547d7b5050a39c3f19c9685c47c98913b07
+This is the Patch 37.0.0 baseline derived from SabberStone. Revision 840a01a
+belongs to local FasterStone development.
+
+FasterStone (fasterstone/) and HearthPilot (exp/)
+This project includes Waves 1-10 of lossless offline simulator optimizations:
+copy-on-write zones, lazy clones, binary endpoint keys, atomic 64-bit endpoint
+stamps, suppressed search-branch PowerHistory, and positional, aura, and card
+caches. It also includes parity fixes, Hearthstone 37.2.2 cards, rules, offline
+random-generation pools and JSON snapshots, and neural search and Expert
+Iteration (ExIt).
+
+Inherited attribution is preserved in fasterstone/NOTICE and applicable source
+headers. License texts are preserved in LICENSE and fasterstone/LICENSES/.
+
+Hearthstone, Blizzard, and associated names and marks are the property of
+Blizzard Entertainment, Inc. or their respective owners. This project is
+unaffiliated with and is not endorsed by Blizzard Entertainment. Third-party
+game content and marks remain subject to their respective rights.

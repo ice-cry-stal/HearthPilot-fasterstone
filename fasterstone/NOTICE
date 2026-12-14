@@ -1,0 +1,167 @@
+SoloStone: notices
+
+SoloStone is an unofficial offline single-player mod for Hearthstone. It requires your own legally obtained
+Hearthstone client. Not affiliated with, endorsed by, or sponsored by Blizzard Entertainment. Hearthstone is a
+trademark or registered trademark of Blizzard Entertainment, Inc.
+
+This file lists whose work is in this repository and in the downloads, under which licence, and what we changed.
+Where a file carries its own notice, that notice stays and wins for that file.
+
+
+1. SoloStone's own files
+------------------------
+
+Copyright (C) 2026 SoloStone contributors. "SoloStone contributors" covers only the files we wrote ourselves. It
+does not cover anything listed in sections 2 to 5.
+
+Our own files are licensed under the GNU Affero General Public License, version 3 or (at your option) any later
+version (SPDX: AGPL-3.0-or-later). The text is in LICENSE and LICENSES/AGPL-3.0-or-later.txt.
+
+For our own files only, there is an additional permission under section 7 of that licence. It is in
+LICENSE-ADDITIONAL-PERMISSION.md. It does not apply to files in section 2.
+
+Our documentation (README.md, AGENTS.md, docs/INSTALL.md, docs/BUILDING.md, docs/TESTING.md, docs/GIT.md,
+.github/SECURITY.md, .github/CONTRIBUTING.md and this file) and our own data files are licensed under CC BY 4.0
+(LICENSES/CC-BY-4.0.txt). The card data files (section 5) are not.
+
+
+One file inside our own tests is not ours: tests/shared/MiniJSON.cs is MiniJSON, a JSON reader and writer by Calvin
+Rien (2013, MIT licence), based on a parser by Patrick van Bergen. The licence text is in that file's header; the
+same wording is in LICENSES/MIT.txt, with "2013 Calvin Rien" as the copyright line. The tests use it in place of the
+copy of this library that Hearthstone ships, so they need no Hearthstone file. We changed it so that it behaves like
+the copy the plugin uses in the game (it returns JsonNode and JsonList objects, among other things).
+
+
+2. SabberStone rules engine
+---------------------------
+
+The directory engine/ is based on SabberStone, a Hearthstone simulator.
+
+  Project:     https://github.com/HearthSim/SabberStone
+  Copyright:   (C) 2017-2019 SabberStone Team, darkfriend77 and rnilva
+  Taken from:  commit 1db6e2711a13b9061a5de2cd6fc4a00827203d6b
+               (archive SHA-256 51695167d29447886fadb9877ce43ff720c0e3a5fdfcda37eafec920fd83e46d)
+  Licence:     GNU Affero General Public License version 3. The upstream README and package metadata say
+               "or later"; the notice at the top of the upstream source files says "version 3 of the License".
+               Both statements are recorded here. The licence text is in LICENSE.
+
+Modification notice. SoloStone contributors have modified this work. The first changes were made in October 2026,
+and the work changes with each release; the release date is the date of that release's last changes. The changes
+include:
+  - retargeted to .NET Standard 2.1 and made to run inside Unity's Mono;
+  - removed the upstream xUnit test project, and the inactive Adventure, Tavern Brawl and old card sets;
+  - added engine support for newer card mechanics (Tradeable, Reborn, Kindred, Dormant, Rewind, quests, locations
+    and others);
+  - added and fixed many card implementations and random-generation pools;
+  - replaced the data-contract serializer, which the game's Unity build does not have, with our own codec;
+  - changed how card data is loaded (see section 5);
+  - added the offline pool catalog.
+The public repository starts with one export commit, so there is no earlier history to read. The upstream
+project's history is at the address above. Every file in engine/ that came from SabberStone keeps its original
+copyright header.
+
+Files inside engine/ that we added are not covered by the additional permission (see section 1).
+
+Inherited notices inside the engine:
+  - engine/SabberStoneCore/src/Config/DeckSerializer.cs comes from HearthDb (https://github.com/HearthSim/HearthDb),
+    MIT licence, Copyright (c) 2016 HearthSim. The licence text is in that file's header; the same wording is in
+    LICENSES/MIT.txt, with "2016 HearthSim" as the copyright line.
+  - engine/SabberStoneCore/src/Model/Utils.cs has a random number generator, xoroshiro128+, by David Blackman and
+    Sebastiano Vigna (2016, dedicated to the public domain under CC0 1.0), ported to Java by SquidPony (SquidLib),
+    ported to C# by Kaustav Das, and modified by rnilva. See the comments in that file.
+
+
+3. Components that ship in the downloads
+----------------------------------------
+
+The launcher (SoloStone.exe) uses these libraries, shipped beside it. Each is used under its own licence.
+
+BouncyCastle.Cryptography 2.6.2
+  Ed25519 signature checks and BLAKE2b hashing for signed update files.
+  Copyright (c) 2000 - 2025 The Legion of the Bouncy Castle Inc. (https://www.bouncycastle.org)
+  Licence: MIT.  https://github.com/bcgit/bc-csharp
+
+System.Reflection.Metadata 8.0.1
+  Reads the Hearthstone version from its program files without running them.
+  Licence: MIT.  Copyright (c) .NET Foundation and Contributors.  https://github.com/dotnet/runtime
+  Its dependencies, from the same .NET libraries and under the same MIT licence:
+  System.Collections.Immutable, System.Memory, System.Buffers, System.Numerics.Vectors,
+  System.Runtime.CompilerServices.Unsafe
+
+Inno Setup 6.4.3 builds the installer. The installer contains Inno Setup's setup program, which its licence lets
+us distribute. https://jrsoftware.org/isinfo.php
+
+The mod loader, Harmony and the Mono class libraries are added to your own copy of Hearthstone. The entries for
+them are in section 4.
+
+
+4. Loader files added to your copy of Hearthstone
+-------------------------------------------------
+
+These files are added to your own copy of Hearthstone. None of them is a Hearthstone file. Each comes, file by file,
+from the source named here. installer/loader-inputs.json lists every file, where it is downloaded from and its
+SHA-256, and the build refuses a file whose hash differs. Where a licence asks for the source to be available, the
+release page or repository named is that source.
+
+Unity Doorstop 4.5.0  (winhttp.dll)
+  Starts the mod loader inside the game.
+  Licence: LGPL-2.1 (LICENSES/LGPL-2.1-only.txt).  https://github.com/NeighTools/UnityDoorstop/blob/v4.5.0/LICENSE
+  Source and release: https://github.com/NeighTools/UnityDoorstop/releases/tag/v4.5.0
+
+BepInEx 5.4.23.5  (BepInEx\core)
+  The mod loader, from BepInEx_win_x64_5.4.23.5.zip.
+  Licence: LGPL-2.1 (LICENSES/LGPL-2.1-only.txt).  https://github.com/BepInEx/BepInEx/blob/v5.4.23.5/LICENSE
+  Source and release: https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.5
+  Shipped in that same archive, each under its own licence:
+    HarmonyX 2.9.0 (0Harmony.dll)                    MIT.  https://github.com/BepInEx/HarmonyX/blob/v2.9.0/LICENSE
+    BepInEx.Harmony 2.0.0 (BepInEx.Harmony.dll, 0Harmony20.dll, HarmonyXInterop.dll)
+                                                     MIT.  https://github.com/BepInEx/BepInEx.Harmony/blob/d4cdcb4cdeac14a0b77012165f5f5a9f5032a9fa/LICENSE
+    Mono.Cecil 0.10.4                                MIT.  https://github.com/jbevain/cecil/blob/0.10.4/LICENSE.txt
+    MonoMod 22.1.29.1 (Utils and RuntimeDetour)      MIT.  https://github.com/MonoMod/MonoMod/blob/v22.01.29.01/LICENSE
+
+Unity Mono class libraries (Windows set) 6000.3.11f1  (BepInEx\unstripped_corlib)
+  Full copies of the Mono class libraries (mscorlib, System, System.Core, System.Xml and others) for the same Unity
+  version as the game, because the game's own copies are stripped and the mod loader needs the full ones.
+  Each file is downloaded, hash-checked, from the HsMod repository at commit 551d4423
+  (https://github.com/Pik-4/HsMod/tree/551d4423d789c7316303376b616688dafbf05c6c/HsMod/UnstrippedCorlib).
+  The files are not HsMod's own work and HsMod's licence does not apply to them; they are Unity's builds of the
+  Mono class libraries.
+  Licence: MIT, with some third-party parts under BSD-3-Clause and a Microsoft patent grant (PATENTS.TXT).
+  https://github.com/Unity-Technologies/mono/blob/6000.3.1f1/LICENSE
+  Mono's licence file lists a few parts under other licences (SharpZipLib, RabbitMQ.Client, and one Android-only file
+  in System.Core); the first two are not in this set.
+  Open gap, stated plainly: nothing ties these binaries to one commit of the Mono source, and the terms of the Unity
+  Editor they were taken from have not been checked.
+
+
+5. Card data
+------------
+
+The card data file (facts/violet-hold-2026-09.json; one file per card set) holds card IDs, costs, stats, tags,
+card names and English card text, taken from Hearthstone. The names and text belong to Blizzard Entertainment.
+SoloStone claims no rights in them, and none of the licences in this repository covers them. They are here only so
+the rules engine can show and play the cards. The file leaves out flavour text, artist credits and other
+languages. Thirteen sibling files (facts/violet-hold-2026-09.<locale>.json) hold only the card text, in the other
+languages the game client supports, so SoloStone shows a card's text in the client's language. The same terms apply to
+them. facts/README.md repeats this beside the file.
+
+Card names and card text also appear in our code and data files, as identifiers, in lists and in comments.
+
+No Hearthstone program file, image, sound, font or decompiled code is in this repository or in any download.
+The tested-client file lists SHA-256 hashes of a few Hearthstone files so the launcher can recognise a client;
+a hash is not the file.
+
+
+6. Source for every download
+----------------------------
+
+The source for each download is this repository at that release's tag. The binaries were built from that tag
+(see docs/BUILDING.md). The release notes say which tools built them and what the game reference files hashed to.
+
+
+7. Trademarks
+-------------
+
+Hearthstone is a trademark or registered trademark of Blizzard Entertainment, Inc. Windows is a trademark of
+Microsoft. Unity is a trademark of Unity Technologies. Other names belong to their owners. They are used here only
+to say what SoloStone works with.

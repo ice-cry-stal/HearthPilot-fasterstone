@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <FasterStone Condition="'$(FasterStone)' == '' and '$(SoloStone)' != ''">$(SoloStone)</FasterStone>
+    <FasterStone Condition="'$(FasterStone)' == ''">$(MSBuildThisFileDirectory)..\fasterstone</FasterStone>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ServerGarbageCollection>true</ServerGarbageCollection>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <DefineConstants>$(DefineConstants);ENGINE_SOURCE</DefineConstants>
+    <StartupObject>Experiment</StartupObject>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="$(FasterStone)/engine/SabberStoneCore/SabberStoneCore.csproj" />
+    <ProjectReference Include="$(FasterStone)/sim/HsSim/HsSim.csproj" Aliases="simulator" />
+    <Compile Include="$(FasterStone)/plugin/LocalDecks.cs;$(FasterStone)/plugin/LocalDeckCards.cs;$(FasterStone)/plugin/LocalCardCatalog.cs" />
+    <Compile Include="$(FasterStone)/plugin/DeckCodeText.cs" />
+    <Compile Include="$(FasterStone)/plugin/FairBotState.cs;$(FasterStone)/plugin/BotSearch.cs;$(FasterStone)/plugin/BotDriver.cs;$(FasterStone)/plugin/LocalBot.cs" />
+    <Compile Include="$(FasterStone)/plugin/Npc/*.cs;$(FasterStone)/plugin/Npc/World/AutoDeckPlan.cs;$(FasterStone)/plugin/arena/ArenaReplyTable.cs;$(FasterStone)/research/modern-mechanics/ProofDecks.cs" />
+  </ItemGroup>
+  <Target Name="CheckFasterStone" BeforeTargets="PrepareForBuild">
+    <Error Condition="!Exists('$(FasterStone)/sim/HsSim/Simulation.cs')" Text="Pass -p:FasterStone=ABSOLUTE_PATH to a FasterStone checkout (legacy: -p:SoloStone=ABSOLUTE_PATH)." />
+  </Target>
+</Project>
