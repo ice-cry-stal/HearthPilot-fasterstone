@@ -123,3 +123,7 @@ In a focused single-deck Egg Warrior evaluation, `v6 vs v5` reached **81.25%** (
 Use HearthPilot for local simulation, reproducible research, and analysis of authorized data. The author reached Legend with `v6`. The offline simulator, neural search, training and evaluation stack, and read-only overlay for official Hearthstone logs are open source; this project does not include the final input-execution or clicking layer. Respect game rules and platform terms. Hearthstone and Blizzard are trademarks of their respective owners. This independent project is unaffiliated with Blizzard Entertainment.
 
 Thanks to KeyStarr/SoloStone and the HearthSim SabberStone and HearthDb contributors. Attribution and license terms are in [NOTICE](NOTICE) and [LICENSE](LICENSE).
+
+## Community Links
+
+- [LINUX DO](https://linux.do/) — An open, friendly, and technical developer community.

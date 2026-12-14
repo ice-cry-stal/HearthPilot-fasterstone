@@ -123,3 +123,7 @@ python exp/eval_autostone.py --analyze-only data/paired.jsonl
 本项目用于本地模拟、可复现研究和获授权数据的分析。作者已用 `v6` 打上传说。离线模拟器、神经搜索、训练与评测框架，以及使用官方日志的只读建议浮窗均已开源，项目中不包含最终输入执行与点击操作层。请遵守游戏规则和平台条款。Hearthstone 与 Blizzard 商标归各自权利人所有。本项目独立于 Blizzard Entertainment。
 
 感谢 KeyStarr/SoloStone 和 HearthSim 的 SabberStone、HearthDb 贡献者。参见 [NOTICE](NOTICE) 和 [LICENSE](LICENSE)。
+
+## 友情链接
+
+- [LINUX DO](https://linux.do/) — 新的理想型社区，真诚、友善、团结、专业的技术交流社区。
