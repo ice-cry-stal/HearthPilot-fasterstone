@@ -29,7 +29,11 @@ namespace SabberStoneCore.Tasks.SimpleTasks
 			Card c = e.CapturedCard;
 
 			if (c == null)
-				throw new Exception($"{e} does not have any captured Card.");
+			{
+				game.Log(LogLevel.WARNING, Enums.BlockType.TRIGGER, ToString(),
+					$"{e} does not have any captured Card.");
+				return TaskState.STOP;
+			}
 
 			IPlayable entity = Entity.FromCard(in controller, in c);
 
@@ -61,7 +65,11 @@ namespace SabberStoneCore.Tasks.SimpleTasks
 			Card c = e.CapturedCard;
 
 			if (c == null)
-				throw new Exception($"{e} does not have any captured Card.");
+			{
+				game.Log(LogLevel.WARNING, Enums.BlockType.TRIGGER, ToString(),
+					$"{e} does not have any captured Card.");
+				return TaskState.STOP;
+			}
 
 			ISimpleTask task = c.Power.DeathrattleTask;
 

@@ -14,6 +14,7 @@ using SabberStoneCore.Model.Entities;
 using SabberStoneCore.Model.Zones;
 using SabberStoneCore.Tasks.PlayerTasks;
 using SabberStoneCore.Tasks;
+using SabberStoneCore.Tasks.SimpleTasks;
 
 // Live ladder advisor backend (stdin/stdout JSON-lines daemon).
 // Reconstructs an executable SabberStoneCore.Model.Game from an external JSON game-state snapshot,
@@ -169,8 +170,20 @@ internal static partial class TurnValueExperiment
         public float[] Delta6 { get; set; }
     }
 
+    internal sealed class RewindContextDto
+    {
+        public AdvisorRequest Before { get; set; }
+        public int SourceEntityId { get; set; }
+        public string SourceCardId { get; set; } = "";
+        public int TargetEntityId { get; set; }
+        public int Position { get; set; } = -1;
+        public string ActionType { get; set; } = "PLAY_CARD";
+    }
+
     internal sealed class AdvisorRequest
     {
+        public string ChoiceLayout { get; set; } = "";
+        public RewindContextDto RewindContext { get; set; }
         public string Type { get; set; } = "advise"; // "advise" | "mulligan" | "choose" | "ping"
         public string DeckName { get; set; } = "防战";
         public string DeckCode { get; set; }
@@ -270,9 +283,13 @@ internal static partial class TurnValueExperiment
             string.IsNullOrEmpty(choiceEffect) && choiceSource is "BE_204" or "BE_014" or "BE_EVENT_106" or "BE_013";
         if (cthun)
         {
-            Generic.DamageCharFunc.Invoke(game.Player1.Hero, target, 5, true);
-            game.DeathProcessingAndAuraUpdate();
-            return true;
+            try
+            {
+                Generic.DamageCharFunc.Invoke(game.Player1.Hero, target, 5, true);
+                game.DeathProcessingAndAuraUpdate();
+                return true;
+            }
+            catch (Exception error) when (error is not OutOfMemoryException) { return false; }
         }
 
         var effectCard = TryCard(choiceEffect);
@@ -290,15 +307,19 @@ internal static partial class TurnValueExperiment
         }
 
         // Unknown target payloads retain a deterministic, board-safe approximation.
-        if (target.Controller == game.Player1)
+        try
         {
-            target[GameTag.ATK] = target.AttackDamage + 2;
-            target[GameTag.HEALTH] = target.Health + 2;
+            if (target.Controller == game.Player1)
+            {
+                target[GameTag.ATK] = target.AttackDamage + 2;
+                target[GameTag.HEALTH] = target.Health + 2;
+            }
+            else
+                Generic.DamageCharFunc.Invoke(game.Player1.Hero, target, 3, true);
+            game.DeathProcessingAndAuraUpdate();
+            return true;
         }
-        else
-            Generic.DamageCharFunc.Invoke(game.Player1.Hero, target, 3, true);
-        game.DeathProcessingAndAuraUpdate();
-        return true;
+        catch (Exception error) when (error is not OutOfMemoryException) { return false; }
     }
 
     private static bool IsOldGod(Card card) => card?.Implemented == true && card[(GameTag)4754] != 0;
@@ -978,6 +999,26 @@ internal static partial class TurnValueExperiment
         }
     }
 
+    private static bool RequiresCapturedCard(Card card)
+    {
+        if (card?.Id is "EDR_494e" or "CAP_805e") return true;
+        var power = card?.Power;
+        if (power == null) return false;
+
+        // ComplexTask builds chains as StateTaskList instances.
+        static bool NeedsCapture(ISimpleTask task) =>
+            task is GetCapturedCardTask or ActivateCapturedDeathrattleTask ||
+            task is StateTaskList list && list.AnyTask(NeedsCapture);
+
+        var trigger = power.Trigger;
+        if (NeedsCapture(power.DeathrattleTask) || NeedsCapture(power.PowerTask) ||
+            NeedsCapture(trigger?.SingleTask)) return true;
+        // Some engine versions expose a separate trigger action.
+        var action = trigger?.GetType().GetProperty("Action")?.GetValue(trigger)
+            ?? trigger?.GetType().GetField("Action")?.GetValue(trigger);
+        return NeedsCapture(action as ISimpleTask);
+    }
+
     private static void AttachLiveEnchantments(Game game, Controller ctrl, Minion m, LiveBoardEntityDto b,
         List<string> warnings)
     {
@@ -993,7 +1034,12 @@ internal static partial class TurnValueExperiment
                 existing[id] = count - 1;
                 continue;
             }
+            // Fleeting Soul's turn-end discard requires a target in hand.
+            if (id == "BOT_568e") continue;
+            // Bare IDs lack the cursed or devoured entity ID in TAG_SCRIPT_DATA_NUM_1.
+            if (id is "GIL_614e2" or "LOOT_161e") continue;
             var ec = TryCard(id);
+            if (RequiresCapturedCard(ec)) continue;
             if (IsPureStatEnchantment(ec) && (b.Dormant <= 0 || b.Attack != m.Card.ATK || b.Health != m.Card.Health))
                 continue;
             if (!IsBehavioralEnchantment(ec)) continue;

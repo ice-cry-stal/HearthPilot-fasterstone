@@ -3,11 +3,26 @@ using System.Text.Json;
 using SabberStoneCore.Actions;
 using SabberStoneCore.Enums;
 using SabberStoneCore.Model;
+using SabberStoneCore.Model.Decisions;
 using SabberStoneCore.Model.Entities;
 using SabberStoneCore.Tasks.PlayerTasks;
 
 internal static partial class TurnValueExperiment
 {
+    private static bool ResolveAdvisorCthun(Game game, int source, string ability, int target)
+    {
+        var owner = game.Player1;
+        if (!OldGodRules.Activate(owner, (Minion)game.IdEntityDic[source])) return false;
+        var choice = game.GetPendingDecisions().Single(d => d.ControllerId == owner.Id);
+        int id = choice.Options.Single(o => game.IdEntityDic[o.EntityId].Card.Id == ability).EntityId;
+        if (!game.TryAnswer(new DecisionAnswer(choice.Id, owner.Id, [id]), out _)) return false;
+        if (owner.Choice == null) return true;
+        if (ability is not ("BE_013t6" or "BE_013t3")) return false;
+        var glare = game.GetPendingDecisions().Single(d => d.ControllerId == owner.Id);
+        return glare.Options.Any(o => o.EntityId == target) &&
+            game.TryAnswer(new DecisionAnswer(glare.Id, owner.Id, [target]), out _) && owner.Choice == null;
+    }
+
     public static int AutoStoneAdvisorServe(string[] args)
     {
         Console.InputEncoding = Console.OutputEncoding = new System.Text.UTF8Encoding(false);
@@ -386,6 +401,8 @@ internal static partial class TurnValueExperiment
         bool darkGift = string.Equals(req.ChoiceSource, "EDR_102t", StringComparison.OrdinalIgnoreCase);
         bool archaedas = string.Equals(req.ChoiceSource, "BE_055", StringComparison.OrdinalIgnoreCase);
         bool isTargetChoice = string.Equals(req.ChoiceType, "TARGET", StringComparison.OrdinalIgnoreCase);
+        bool isRewind = !isTargetChoice && options.Length >= 2 &&
+            options.Any(o => o.CardId == "TIME_000ta") && options.Any(o => o.CardId == "TIME_000tb");
         var played = req.OppPlayed ?? [];
         var lethal = new bool[options.Length];
         var playable = new bool[options.Length];
@@ -396,7 +413,7 @@ internal static partial class TurnValueExperiment
             var own = game.Player1;
             int seed = unchecked(9173 * game.Turn + own.HandZone.Count * 37 + option * 13 + 17);
             var trace = new AutoMatchTrace(seed, primary, opponent, brain, false, false);
-            SeedAdvisorHistory(trace, own.PlayerId, req, game.Turn);
+            SeedAdvisorHistory(trace, own.PlayerId, isRewind ? snapshot : req, game.Turn);
             trace.Log(own.PlayerId).MarkHistorySynchronized(game);
             trace.Log(3 - own.PlayerId).MarkHistorySynchronized(game);
             trace.BeforeDecision(game);
@@ -422,11 +439,35 @@ internal static partial class TurnValueExperiment
 
         float[] Evaluate()
         {
-            var values = evaluateValues(samples.Select(x => x.State).ToArray(), samples.Select(x => x.History).ToArray());
+            if (samples.Count == 0) return [];
+            float[] values;
+            try
+            {
+                values = evaluateValues(samples.Select(x => x.State).ToArray(), samples.Select(x => x.History).ToArray());
+                if (values == null || values.Length != samples.Count) values = new float[samples.Count];
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException) { values = new float[samples.Count]; }
             for (int i = 0; i < values.Length; i++)
-                if (samples[i].Terminal is float terminal) values[i] = terminal;
+                values[i] = samples[i].Terminal ?? (float.IsFinite(values[i]) ? values[i] : 0);
             samples.Clear();
             return values;
+        }
+
+        int Fallback(int i)
+        {
+            lethal[i] = false;
+            try
+            {
+                return AddSample(BuildLiveSnapshot(req, meta, [], out _), req, false, i, out _);
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException) { return -1; }
+        }
+
+        var slots = Enumerable.Repeat(-1, options.Length).ToArray();
+        float[] OptionValues()
+        {
+            var values = Evaluate();
+            return slots.Select(slot => slot < 0 ? 0f : values[slot]).ToArray();
         }
 
         double[] scores = new double[options.Length];
@@ -435,55 +476,74 @@ internal static partial class TurnValueExperiment
         {
             for (int i = 0; i < options.Length; i++)
             {
-                var ids = new Dictionary<int, int>();
-                var game = BuildLiveSnapshot(req, meta, [], out _, ids);
-                if (!TrySimulateTargetChoice(game, ids, options[i].EntityId, req.ChoiceSource, req.ChoiceEffect))
-                    throw new InvalidOperationException($"Could not resolve target entity {options[i].EntityId}.");
-                AddSample(game, req, true, i, out lethal[i]);
+                try
+                {
+                    var ids = new Dictionary<int, int>();
+                    var game = BuildLiveSnapshot(req, meta, [], out _, ids);
+                    if (TrySimulateTargetChoice(game, ids, options[i].EntityId, req.ChoiceSource, req.ChoiceEffect))
+                    {
+                        slots[i] = AddSample(game, req, true, i, out lethal[i]);
+                        continue;
+                    }
+                }
+                catch (Exception ex) when (ex is not OutOfMemoryException) { }
+                slots[i] = Fallback(i);
             }
-            scores = Array.ConvertAll(Evaluate(), v => (double)v);
+            scores = Array.ConvertAll(OptionValues(), v => (double)v);
         }
 
         if (!isTargetChoice && options.Length > 1 && archaedas)
         {
-            var baseSlots = Enumerable.Repeat(-1, options.Length).ToArray();
             var trials = new List<(int Option, int Plain, int Spell)>();
             for (int i = 0; i < options.Length; i++)
             {
                 var opt = options[i];
                 var card = TryCard(opt.CardId);
                 if (card == null) { scores[i] = -12; continue; }
-                var current = BuildArchaedasCurrent(req, opt, meta, card, requirePlayable: false);
-                baseSlots[i] = AddSample(current ?? BuildLiveSnapshot(req, meta, [], out _), req, current != null, i, out lethal[i]);
+                try
+                {
+                    var current = BuildArchaedasCurrent(req, opt, meta, card, requirePlayable: false);
+                    if (current != null) slots[i] = AddSample(current, req, true, i, out lethal[i]);
+                }
+                catch (Exception ex) when (ex is not OutOfMemoryException) { }
+                if (slots[i] < 0) slots[i] = Fallback(i);
                 for (int probe = 0; probe < 6; probe++)
                 {
-                    var (plain, spell, _) = BuildArchaedasProbe(req, meta, card, probe);
-                    if (RunArchaedasProbe(plain, req, opt.CardId, probe) && RunArchaedasProbe(spell, req, opt.CardId, probe))
-                        trials.Add((i, AddSample(plain, null, false, i, out _), AddSample(spell, null, false, i, out _)));
+                    try
+                    {
+                        var (plain, spell, _) = BuildArchaedasProbe(req, meta, card, probe);
+                        if (RunArchaedasProbe(plain, req, opt.CardId, probe) && RunArchaedasProbe(spell, req, opt.CardId, probe))
+                            trials.Add((i, AddSample(plain, null, false, i, out _), AddSample(spell, null, false, i, out _)));
+                    }
+                    catch (Exception ex) when (ex is not OutOfMemoryException) { continue; }
                 }
             }
             var values = Evaluate();
             for (int i = 0; i < scores.Length; i++)
             {
                 var opt = options[i];
-                if (TryCard(opt.CardId) == null) continue;
+                if (slots[i] < 0 || req.OwnHero == null) continue;
                 double delta = trials.Where(t => t.Option == i).Select(t => (double)values[t.Spell] - values[t.Plain]).DefaultIfEmpty().Average();
                 int mana = req.OwnHero.BaseMana - req.OwnHero.UsedMana + req.OwnHero.TempMana;
                 bool canAttack = mana >= opt.Cost && !req.OwnHero.Exhausted && !req.OwnHero.Frozen;
                 double costPenalty = 1.8 * opt.Cost + 2.0 * Math.Max(0, opt.Cost - (req.OwnHero.BaseMana + 1));
-                scores[i] = values[baseSlots[i]] + 2.35 * delta - costPenalty / 100.0
+                scores[i] = values[slots[i]] + 2.35 * delta - costPenalty / 100.0
                     + (canAttack ? 0.02 : 0);
             }
         }
         else if (!isTargetChoice && options.Length > 1 && options.All(o => CthunRules.IsAbility(o.CardId)))
         {
             const int worlds = 8;
-            var baseGame = BuildLiveSnapshot(req, meta, [], out _);
-            int seed = unchecked(9173 * baseGame.Turn + req.OwnHand.Length * 37 + 17);
-            var batches = new (int Start, int Count, bool Average)[options.Length];
+            Game baseGame;
+            try
+            {
+                baseGame = BuildLiveSnapshot(req, meta, [], out _);
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException) { baseGame = null; }
+            int seed = unchecked(9173 * (baseGame?.Turn ?? 0) + (req.OwnHand?.Length ?? 0) * 37 + 17);
+            var worldGroups = options.Select(_ => new List<(int Start, int Count)>()).ToArray();
             for (int i = 0; i < options.Length; i++)
             {
-                int start = samples.Count;
                 string cardId = options[i].CardId == "BE_013t6" ? "BE_013t3" : options[i].CardId;
                 bool random = cardId is "BE_013t1" or "BE_013t2";
                 if (random)
@@ -494,49 +554,187 @@ internal static partial class TurnValueExperiment
                 }
                 else
                 {
-                    var targets = cardId == "BE_013t3" ? CthunRules.LiveGlareTargets(baseGame, baseGame.Player1) : [];
-                    if (targets.Length == 0) lethal[i] = QueueAbility(i);
-                    else foreach (var target in targets)
-                        lethal[i] |= QueueAbility(i, target.Id);
+                    try
+                    {
+                        var targets = cardId == "BE_013t3" ? CthunRules.LiveGlareTargets(baseGame, baseGame.Player1) : [];
+                        if (targets.Length == 0) lethal[i] = QueueAbility(i);
+                        else foreach (var target in targets)
+                            lethal[i] |= QueueAbility(i, target.Id);
+                    }
+                    catch (Exception ex) when (ex is not OutOfMemoryException) { lethal[i] = false; }
                 }
-                batches[i] = (start, samples.Count - start, random);
             }
 
             var values = Evaluate();
             for (int i = 0; i < scores.Length; i++)
             {
-                var (start, count, average) = batches[i];
-                var optionValues = values.Skip(start).Take(count).Select(v => (double)v);
-                scores[i] = average ? optionValues.Average() : optionValues.Max();
+                // Optimize within each world before averaging over random outcomes.
+                var best = worldGroups[i].Select(g => (double)values.Skip(g.Start).Take(g.Count).Max());
+                scores[i] = worldGroups[i].Count == 0 ? 0 :
+                    options[i].CardId is "BE_013t1" or "BE_013t2" ? best.Average() : best.Max();
             }
 
             bool QueueAbility(int option, int targetId = 0, int? randomSeed = null)
             {
-                var clone = baseGame.CloneExact(history: false);
-                if (randomSeed is int worldSeed) clone.SetRandomSeed(worldSeed);
-                var target = targetId == 0 ? null : clone.IdEntityDic[targetId];
-                if (!CthunRules.TrySimulateLiveAbility(clone, clone.Player1, options[option].CardId, target))
-                    throw new InvalidOperationException($"Could not resolve C'Thun ability {options[option].CardId}.");
-                AddSample(clone, req, true, option, out bool canWin);
-                return canWin;
+                if (baseGame == null) return false;
+                try
+                {
+                    var clone = baseGame.CloneExact(history: false);
+                    if (randomSeed is int worldSeed) clone.SetRandomSeed(worldSeed);
+                    var target = targetId == 0 ? null : clone.IdEntityDic[targetId];
+                    if (!CthunRules.TrySimulateLiveAbility(clone, clone.Player1, options[option].CardId, target))
+                        return false;
+                    int groupStart = samples.Count;
+                    AddSample(clone, req, true, option, out bool canWin);
+                    if (!canWin) canWin = Expand(clone, 1);
+                    worldGroups[option].Add((groupStart, samples.Count - groupStart));
+                    return canWin;
+
+                    bool Expand(Game parent, int depth)
+                    {
+                        bool won = false;
+                        if (parent.State != State.RUNNING) return false;
+                        try
+                        {
+                            var player = parent.Player1;
+                            foreach (var body in player.BoardZone.Where(m => m.Card.Id == "BE_013" && OldGodRules.CanActivate(player, m)))
+                            {
+                                var catalog = OldGodRules.Catalog(body.Card.Id);
+                                for (int idx = 0; idx < catalog.Length; idx++)
+                                {
+                                    if ((OldGodRules.UsedAbilities(body) & (1 << idx)) != 0) continue;
+                                    string ability = catalog[idx];
+                                    var targets = ability is "BE_013t6" or "BE_013t3"
+                                        ? CthunRules.LiveGlareTargets(parent, player) : [];
+                                    foreach (int id in targets.Select(t => t.Id).DefaultIfEmpty())
+                                    {
+                                        try
+                                        {
+                                            int paired = unchecked((randomSeed ?? seed) ^ 0x517cc1b7 ^ (idx * 131));
+                                            var follow = Run(paired);
+                                            if (follow == null) continue;
+                                            AddSample(follow, req, true, option, out bool win);
+                                            if (win && randomSeed == null && ability == "BE_013t1" &&
+                                                player.Opponent.BoardZone.Any(m => !m.IsDead && !m.Untouchable))
+                                            {
+                                                for (int s = 1; s <= 4 && win; s++)
+                                                {
+                                                    var probe = Run(s);
+                                                    win = probe != null && (probe.Player1.PlayState == PlayState.WON ||
+                                                        (probe.State == State.RUNNING && lethalMs > 0 &&
+                                                         V7Lethal(probe, 1, Legal(probe, 0).ToArray(), lethalMs) >= 0));
+                                                }
+                                            }
+                                            if (!win && depth == 1 && follow.State == State.RUNNING &&
+                                                CthunRules.Progress(follow.Player1) == 15)
+                                                win = Expand(follow, 2);
+                                            won |= win;
+
+                                            Game Run(int roll)
+                                            {
+                                                var copy = parent.CloneExact(history: false);
+                                                if (ability is "BE_013t1" or "BE_013t2") copy.SetRandomSeed(roll);
+                                                return ResolveAdvisorCthun(copy, body.Id, ability, id) ? copy : null;
+                                            }
+                                        }
+                                        catch (Exception ex) when (ex is not OutOfMemoryException) { }
+                                    }
+                                }
+                            }
+                        }
+                        catch (Exception ex) when (ex is not OutOfMemoryException) { }
+                        return won;
+                    }
+                }
+                catch (Exception ex) when (ex is not OutOfMemoryException) { return false; }
             }
+        }
+        else if (isRewind)
+        {
+            int keep = Array.FindIndex(options, o => o.CardId == "TIME_000ta");
+            int reroll = Array.FindIndex(options, o => o.CardId == "TIME_000tb");
+            try
+            {
+                var now = BuildLiveSnapshot(req, meta, [], out _);
+                slots[keep] = AddSample(now, req, true, keep, out lethal[keep]);
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException) { slots[keep] = Fallback(keep); }
+
+            const int rewindWorlds = 8;
+            var rolls = new List<int>(rewindWorlds);
+            bool allWins = true;
+            var ctx = req.RewindContext;
+            if (ctx?.Before != null)
+            {
+                try
+                {
+                    var ids = new Dictionary<int, int>();
+                    var before = BuildLiveSnapshot(ctx.Before, meta, [], out _, ids);
+                    int seed = unchecked(before.Turn * 9173 + before.Player1.HandZone.Count * 37);
+                    int ResolveSimId(int liveId)
+                    {
+                        if (liveId == 0) return 0;
+                        foreach (var pair in ids)
+                            if (pair.Value == liveId) return pair.Key;
+                        if (ctx.Before.OwnHero?.EntityId == liveId) return before.Player1.Hero.Id;
+                        if (ctx.Before.EnemyHero?.EntityId == liveId) return before.Player2.Hero.Id;
+                        if (ctx.Before.OwnHero?.HeroPowerEntityId == liveId)
+                            return before.Player1.Hero.HeroPower?.Id ?? 0;
+                        return 0;
+                    }
+                    int source = ResolveSimId(ctx.SourceEntityId);
+                    int target = ResolveSimId(ctx.TargetEntityId);
+                    for (int w = 0; w < rewindWorlds; w++)
+                    {
+                        if (ctx.TargetEntityId != 0 && target == 0) break;
+                        try
+                        {
+                            // Simulation clones disable nested Rewind offers.
+                            var clone = before.CloneForSimulation(unchecked(seed + w * 131 + 17));
+                            var task = clone.Player1.Options()
+                                .Where(t => target == 0 || t.Target?.Id == target)
+                                .Where(t => ctx.ActionType == "HERO_POWER"
+                                    ? t.PlayerTaskType == PlayerTaskType.HERO_POWER
+                                    : t.PlayerTaskType == PlayerTaskType.PLAY_CARD &&
+                                      (source == 0 ? t.Source?.Card?.Id == ctx.SourceCardId : t.Source?.Id == source))
+                                .OrderByDescending(t => ctx.Position >= 0 && t is PlayCardTask p && p.ZonePosition == ctx.Position)
+                                .FirstOrDefault();
+                            if (task == null) continue;
+                            clone.Process(task);
+                            if (clone.Player1.Choice != null) continue;
+                            rolls.Add(AddSample(clone, ctx.Before, true, reroll, out bool win));
+                            allWins &= win;
+                        }
+                        catch (Exception ex) when (ex is not OutOfMemoryException) { }
+                    }
+                }
+                catch (Exception ex) when (ex is not OutOfMemoryException) { }
+            }
+            var values = Evaluate();
+            scores[keep] = slots[keep] < 0 ? 0 : values[slots[keep]];
+            scores[reroll] = rolls.Count == 0 ? scores[keep] - 0.1 : rolls.Average(i => (double)values[i]) - 0.005;
+            lethal[reroll] = rolls.Count > 0 && allWins;
         }
         else if (!isTargetChoice && options.Length > 1)
         {
             for (int i = 0; i < options.Length; i++)
             {
-                var snapshot = BuildPostChoiceRequest(req, options[i], darkGift);
-                var game = BuildLiveSnapshot(snapshot, meta, [], out _);
-                int slot = Array.FindIndex(snapshot.OwnHand, c => c.EntityId == options[i].EntityId);
-                if (slot >= 0 && snapshot.OwnHand.Length > req.OwnHand.Length)
+                try
                 {
-                    int sourceId = game.Player1.HandZone.Last().Id;
-                    playable[i] = game.Player1.Options().Any(t => t.PlayerTaskType == PlayerTaskType.PLAY_CARD &&
-                        t.Source?.Id == sourceId);
+                    var snapshot = BuildPostChoiceRequest(req, options[i], darkGift);
+                    var game = BuildLiveSnapshot(snapshot, meta, [], out _);
+                    int slot = Array.FindIndex(snapshot.OwnHand, c => c.EntityId == options[i].EntityId);
+                    if (slot >= 0 && snapshot.OwnHand.Length > req.OwnHand.Length)
+                    {
+                        int sourceId = game.Player1.HandZone.Last().Id;
+                        playable[i] = game.Player1.Options().Any(t => t.PlayerTaskType == PlayerTaskType.PLAY_CARD &&
+                            t.Source?.Id == sourceId);
+                    }
+                    slots[i] = AddSample(game, snapshot, true, i, out lethal[i]);
                 }
-                AddSample(game, snapshot, true, i, out lethal[i]);
+                catch (Exception ex) when (ex is not OutOfMemoryException) { playable[i] = false; slots[i] = Fallback(i); }
             }
-            var values = Evaluate();
+            var values = OptionValues();
             bool allTied = values.Max() - values.Min() < 0.05;
             if (allTied || darkGift || playable.Any(p => !p))
             {
@@ -544,22 +742,30 @@ internal static partial class TurnValueExperiment
                 for (int i = 0; i < options.Length; i++)
                 {
                     if (!allTied && !darkGift && playable[i]) continue;
-                    var snapshot = BuildChoiceProbeRequest(req, options[i]);
-                    var game = BuildLiveSnapshot(snapshot, meta, [], out _);
-                    int sourceId = game.Player1.HandZone.FirstOrDefault()?.Id ?? 0;
-                    var plays = game.Player1.Options().Where(t => t.PlayerTaskType == PlayerTaskType.PLAY_CARD &&
-                        t.Source?.Id == sourceId).Select(BotAction.From).ToArray();
-                    foreach (var play in plays)
+                    try
                     {
-                        var after = TryV7Simulation<Game>(() =>
+                        var snapshot = BuildChoiceProbeRequest(req, options[i]);
+                        var game = BuildLiveSnapshot(snapshot, meta, [], out _);
+                        int sourceId = game.Player1.HandZone.FirstOrDefault()?.Id ?? 0;
+                        var plays = game.Player1.Options().Where(t => t.PlayerTaskType == PlayerTaskType.PLAY_CARD &&
+                            t.Source?.Id == sourceId).Select(BotAction.From).ToArray();
+                        foreach (var play in plays)
                         {
-                            var clone = game.CloneExact(history: false);
-                            var task = play.Resolve(clone.Player1.Options());
-                            return task != null && clone.Process(task) ? clone : null;
-                        });
-                        if (after != null) probes.Add((i, AddSample(after, snapshot, false, i, out _)));
+                            try
+                            {
+                                var after = TryV7Simulation<Game>(() =>
+                                {
+                                    var clone = game.CloneExact(history: false);
+                                    var task = play.Resolve(clone.Player1.Options());
+                                    return task != null && clone.Process(task) ? clone : null;
+                                });
+                                if (after != null) probes.Add((i, AddSample(after, snapshot, false, i, out _)));
+                            }
+                            catch (Exception ex) when (ex is not OutOfMemoryException) { continue; }
+                        }
+                        if (!probes.Any(p => p.Option == i)) probes.Add((i, AddSample(game, snapshot, false, i, out _)));
                     }
-                    if (!probes.Any(p => p.Option == i)) probes.Add((i, AddSample(game, snapshot, false, i, out _)));
+                    catch (Exception ex) when (ex is not OutOfMemoryException) { continue; }
                 }
                 var probeValues = Evaluate();
                 for (int i = 0; i < options.Length; i++)

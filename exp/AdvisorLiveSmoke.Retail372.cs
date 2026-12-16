@@ -20,6 +20,73 @@ internal static partial class TurnValueExperiment
         const string titanBane = "BE_784", improvisor = "JAIL_321",
             aqir = "BE_721", brute = "BE_085t", yeti = "CS2_182", crocolisk = "CS2_120";
         const string fanatic = "BE_013t5", summonAbility = "BE_013t4";
+        Assert(Cards.FromId(arcaneSeal).Cost == 5, "Arcane Seal should cost 5 Mana");
+        VerifyChefDruid();
+        VerifySmartRewindChoice();
+
+        void VerifyChefDruid()
+        {
+            const string code = "AAECAZICAt3YB6f3Bw71gQfXlwfIrgeqrwfWwAep2Af92QfK5wf87geF9gfl9gep+AeggQicgggAAA==";
+            var deck = ImportedDeck.Parse("主厨德", code, meta);
+            Assert(deck is { Hero.Class: CardClass.DRUID, Format: FormatType.FT_STANDARD, Main.Length: 30 } &&
+                deck.Main.All(card => card.Implemented && card.Cost <= 3),
+                "Chef Druid requires 30 implemented Standard cards costing at most 3 Mana");
+            foreach (var id in new[] { "JAIL_860", "JAIL_EVENT_100", "BE_044", "BE_255", "JAIL_507", "JAIL_866", "CORE_EDR_004_2026" })
+                Assert(deck.Main.Any(card => card.Id == id), $"Chef Druid is missing {id}");
+
+            var game = ImportedDeck.CreateGame(deck, deck, 260747, meta);
+            foreach (var player in new[] { game.Player1, game.Player2 })
+                Assert(game.Process(ChooseTask.Mulligan(player, player.Choice.Choices.ToList())), "Chef Druid mulligan failed");
+            game.MainBegin();
+            Assert(game.Player1.AppliedEnchantments?.Count(e => e.Card.Id == "JAIL_860e") == 1,
+                "Chef Neth'rek did not apply Good Soup exactly once at game start");
+
+            var request = Request("DRUID", [Hand("JAIL_860")],
+                deck.Main.Where(card => card.Id != "JAIL_860").Select(card => card.Id).ToArray());
+            request.DeckCode = code;
+            Build(request);
+            Console.WriteLine("advisor-live-smoke: 主厨德 triggered Good Soup and imported with 0 warnings");
+        }
+
+        void VerifySmartRewindChoice()
+        {
+            var before = Request("WARRIOR", [Hand("TIME_004", 500)]);
+            before.EnemyHero.Damage = 23;
+            before.EnemyBoard = [new() { EntityId = 201, CardId = "CS2_168", Attack = 1, Health = 1 }];
+            var now = Request("WARRIOR", []);
+            now.EnemyHero.Damage = 23;
+            now.OwnBoard = [new() { EntityId = 500, CardId = "TIME_004", Exhausted = true }];
+            now.ChoiceSource = "TIME_004";
+            now.ChoiceLayout = "rewind";
+            now.ChoiceOptions = [Hand("TIME_000ta", 301), Hand("TIME_000tb", 302)];
+            now.RewindContext = new() { Before = before, SourceEntityId = 500, SourceCardId = "TIME_004", Position = 0 };
+            Check("TIME_000tb", 0);
+            now.EnemyHero.Damage = 29;
+            now.OwnBoard = [now.OwnBoard[0], new() { EntityId = 202, CardId = "CS2_172", Attack = 2, Health = 2, NumTurnsInPlay = 1 }];
+            Check("TIME_000ta", 100);
+            now.RewindContext = null;
+            Check("TIME_000ta", 0);
+
+            // Synthetic targeted replay: omit SourceCardId so fallback cannot mask a bad lookup.
+            var targeted = Request("MAGE", [Hand("CS2_029", 500)]);
+            targeted.EnemyBoard = [new() { EntityId = 600, CardId = "CS2_168", Attack = 1, Health = 1 }];
+            now = Request("MAGE", []);
+            now.ChoiceLayout = "rewind";
+            now.ChoiceOptions = [Hand("TIME_000ta", 301), Hand("TIME_000tb", 302)];
+            now.RewindContext = new() { Before = targeted, SourceEntityId = 500, TargetEntityId = 600 };
+            Check("TIME_000ta", 0);
+
+            void Check(string expected, int lethalMs)
+            {
+                int count = 0;
+                var result = AutoAdvisorChoose(now, meta, null, null, new BrainOptions(),
+                    (states, _) => new float[count = states.Length], "smoke", lethalMs, System.Diagnostics.Stopwatch.StartNew());
+                var response = System.Text.Json.JsonSerializer.SerializeToElement(result);
+                Assert(response.GetProperty("ok").GetBoolean() && count == (now.RewindContext == null ? 1 : 9) &&
+                    response.GetProperty("options")[0].GetProperty("cardId").GetString() == expected,
+                    $"Smart Rewind expected {expected}, samples={count}, response={response}");
+            }
+        }
 
         foreach (var (cardId, dbfId) in new[]
         {
@@ -600,7 +667,7 @@ internal static partial class TurnValueExperiment
             var seal = game.Player1.HandZone.Single();
             Assert(PoweredUp.IsMet(seal), "Arcane Seal did not detect the imported starting C'Thun");
             Play(game, seal.Id);
-            Assert(game.Player1.BaseMana == 6 && game.Player1.RemainingMana == 1,
+            Assert(game.Player1.BaseMana == 6 && game.Player1.RemainingMana == 0,
                 "C'Thun Druid Arcane Seal did not grant an empty Mana Crystal");
             ResolveSummonChoice(game);
             Console.WriteLine($"advisor-live-smoke: {label} imported and simulated with 0 warnings");
@@ -667,7 +734,7 @@ internal static partial class TurnValueExperiment
                 "Arcane Seal lost the C'Thun start-deck condition in the fair clone");
             var after = fair.Apply(BotAction.From(PlayOption(fair.FingerprintGame.Player1.Options(),
                 fair.FingerprintGame.Player1.HandZone.Single().Id))).FingerprintGame;
-            Assert(after.Player1.BaseMana == 6 && after.Player1.RemainingMana == 1,
+            Assert(after.Player1.BaseMana == 6 && after.Player1.RemainingMana == 0,
                 "Arcane Seal needs to grant an empty Mana Crystal");
             ResolveSummonChoice(after);
 
@@ -694,7 +761,7 @@ internal static partial class TurnValueExperiment
             game = Build(request);
             Assert(!PoweredUp.IsMet(game.Player1.HandZone.Single()), "Arcane Seal highlighted with only C'Thun ability progress");
             Play(game, game.Player1.HandZone.Single().Id);
-            Assert(game.Player1.BaseMana == 10 && game.Player1.RemainingMana == 6 && game.Player1.Choice == null,
+            Assert(game.Player1.BaseMana == 10 && game.Player1.RemainingMana == 5 && game.Player1.Choice == null,
                 "Arcane Seal exceeded the Mana Crystal cap or offered an unearned C'Thun choice");
         }
 

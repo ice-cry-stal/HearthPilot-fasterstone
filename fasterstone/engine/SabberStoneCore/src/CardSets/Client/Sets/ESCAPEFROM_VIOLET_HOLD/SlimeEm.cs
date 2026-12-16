@@ -41,6 +41,7 @@ namespace SabberStoneCore.CardSets.Client.Sets
                 foreach (var capture in ((IPlayable)s).AppliedEnchantments?.Where(e => e.Card.Id == "CAP_805e").ToArray() ?? Array.Empty<Enchantment>())
                 {
                     if (c.BoardZone.IsFull) break;
+                    if (capture.CapturedCard == null) continue;
                     new SummonTask(card: capture.CapturedCard).Process(g, c, s, t, stack);
                 }
             }) };

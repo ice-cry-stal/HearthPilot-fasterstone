@@ -23,6 +23,10 @@ The worker enumerates legal moves, samples hidden information, and simulates can
 
 ## FasterStone High-Speed Offline Simulator
 
+FasterStone includes the Patch 37.2.2 hotfix **Build 260747** (2026-12-16), which raised the cost of Arcane Seal (`BE_EVENT_106`) from 4 to 5 Mana. The Standard catalog also includes the updated Chef Druid (主厨德) deck list.
+
+The simulator now handles a missing `CapturedCard` safely, and `LethalSolver` includes Old God damage in its upper bound for lethal searches. When ranking four-way choices, the advisor considers follow-up activations of C'Thun on the board. It also evaluates whether to Rewind.
+
 FasterStone is based on KeyStarr/SoloStone `8f58654` (Patch 37.0.0), which descends from HearthSim/SabberStone (AGPL-3.0). It adds 37.2.2 cards, C'Thun and Old God rules, offline random-generation pools, and a [52-deck Standard catalog](exp/standard-decks-v3722.json).
 
 Through lossless offline simulation optimizations—including copy-on-write cloning, lazy state borrowing, and search-branch caching—FasterStone achieves ~6.65× Beam EV and ~6.8× Gumbel speedups with zero parity diffs against the unoptimized engine.
@@ -36,6 +40,7 @@ python -m pip install -r requirements.txt
 dotnet build exp/Experiment.csproj -c Release
 dotnet build fasterstone/tests/engine-proof/EngineProof.csproj -c Release
 dotnet run --project fasterstone/tests/engine-proof/EngineProof.csproj -c Release --no-build -- --b13-tag-isolation-only
+dotnet run --project fasterstone/tests/engine-proof/EngineProof.csproj -c Release --no-build -- --retail-3722-only
 dotnet exp/bin/Release/net10.0/Experiment.dll advisor-live-smoke
 dotnet exp/bin/Release/net10.0/Experiment.dll mulligan-sampling-verify
 dotnet exp/bin/Release/net10.0/Experiment.dll autostone-beam-ev-verify

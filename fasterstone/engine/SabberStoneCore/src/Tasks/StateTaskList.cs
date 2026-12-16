@@ -29,6 +29,9 @@ namespace SabberStoneCore.Tasks
 	{
 		private readonly ISimpleTask[] _tasks;
 
+        public bool AnyTask(System.Predicate<ISimpleTask> matches) =>
+            System.Array.Exists(_tasks, matches);
+
         internal bool RemovesEnchantmentFirst => _tasks.Length > 0 &&
             (_tasks[0] is SimpleTasks.RemoveEnchantmentTask || _tasks[0] is StateTaskList nested && nested.RemovesEnchantmentFirst);
 

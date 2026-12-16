@@ -336,6 +336,8 @@ internal static class LethalBound
         foreach (var minion in own.Board)
         {
             if (minion.Frozen || minion.Exhausted || Tag(minion, GameTag.CANT_ATTACK) != 0) continue;
+            if (minion.CardId == "BE_013" && Tag(minion, GameTag.DORMANT) == 0 && Tag(minion, GameTag.SILENCED) == 0)
+                damage += 24; // Empowered Wrath is printed on the ability, not the body.
             board += (long)Math.Max(0, minion.Attack) * Swings(minion);
         }
         var hero = own.Hero;
@@ -356,6 +358,8 @@ internal static class LethalBound
             string text = Text(card);
             long credit = Math.Max(Math.Max(0, card.Attack), MaxNumber(text));
             if (credit == 0 && (text.Contains("damage") || text.Contains("attack"))) credit = 2 * card.Cost + 2;
+            if (card.CardId is "BE_014" or "BE_204" or "BE_EVENT_106") credit = Math.Max(credit, 6);
+            if (card.CardId == "BE_013") credit = Math.Max(credit, 24);
             if (text.Contains("windfury") || text.Contains("attack again") || text.Contains("double")) credit += board;
             items.Add(new KeyValuePair<int, long>(Math.Max(0, card.Cost), credit));
         }

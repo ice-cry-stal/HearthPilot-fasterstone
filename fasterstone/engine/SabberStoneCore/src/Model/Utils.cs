@@ -681,6 +681,9 @@ namespace SabberStoneCore.Model
 		// Modified by rnilva
 		public class DeepCloneableRandom
 		{
+			[ThreadStatic]
+			public static Action<DeepCloneableRandom> BeforeNextRandom;
+
 			private const long DOUBLE_MASK = (1L << 53) - 1;
 		    private const double NORM_53 = 1.0 / (1L << 53);
 		    private const long FLOAT_MASK = (1L << 24) - 1;
@@ -778,6 +781,7 @@ namespace SabberStoneCore.Model
 		    /// <returns>A Random Long, duh!!!</returns>
 		    public long NextLong()
 		    {
+		        BeforeNextRandom?.Invoke(this);
 		        long s0 = _state0;
 		        long s1 = _state1;
 		        long result = s0 + s1;
