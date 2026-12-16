@@ -1,0 +1,63 @@
+name: Sync Jassy930 fork branches
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-jassy930
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Fast-forward main from upstream
+        run: |
+          git remote add upstream https://github.com/AmazingAmbudance/HearthPilot.git
+          git fetch upstream main
+          git checkout main
+          if git merge-base --is-ancestor HEAD upstream/main; then
+            git merge --ff-only upstream/main && git push origin main
+          elif git merge-base --is-ancestor upstream/main HEAD; then
+            echo "main is ahead of upstream, nothing to do"
+          else
+            echo "::warning::main diverged from upstream; skipping fast-forward"
+          fi
+
+      - name: Mirror all Jassy930 branches
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SELF: ${{ github.repository }}
+          SOURCE: Jassy930/HearthPilot
+        run: |
+          git remote add jassy https://github.com/Jassy930/HearthPilot.git
+          git fetch jassy
+          branches=$(gh api "repos/$SOURCE/branches?per_page=100" --paginate --jq '.[].name')
+          for b in $branches; do
+            if [ "$b" = "main" ]; then
+              echo "skip main (handled separately)"
+              continue
+            fi
+            if [ "$b" = "cloud-run-cpu" ] || [ "$b" = "scripts" ]; then
+              echo "::warning::skip $b: local self-owned branch name"
+              continue
+            fi
+            src=$(git rev-parse "refs/remotes/jassy/$b")
+            dst=$(git rev-parse --verify --quiet "origin/$b" 2>/dev/null || true)
+            if [ "$src" = "$dst" ]; then
+              echo "$b up to date ($src)"
+            else
+              echo "$b: ${dst:-<new>} -> $src"
+              git push origin "refs/remotes/jassy/$b:refs/heads/$b"
+            fi
+          done
