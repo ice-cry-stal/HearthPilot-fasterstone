@@ -2550,7 +2550,11 @@ public sealed class FairBotState
     }
 #endif
 
-    private FairBotState ApplyCore(BotAction action, bool legal, bool consume, bool allowEndTurn = false)
+    internal FairBotState ApplyObserved(BotAction action, bool legal, bool consume, bool allowEndTurn,
+        Action<EngineGame, PlayerTask> beforeProcess) => ApplyCore(action, legal, consume, allowEndTurn, beforeProcess);
+
+    private FairBotState ApplyCore(BotAction action, bool legal, bool consume, bool allowEndTurn = false,
+        Action<EngineGame, PlayerTask> beforeProcess = null)
     {
         using var timing = SearchPhaseTiming.Measure(SearchPhaseTiming.Phase.Apply);
 #if ENGINE_SOURCE
@@ -2586,6 +2590,7 @@ public sealed class FairBotState
 #else
         task = action.Resolve(player.Options());
 #endif
+        beforeProcess?.Invoke(clone, task);
         (int Id, string Definition)[] beforeDeck = null;
         int beforeDeckCount = 0;
         if (consume)

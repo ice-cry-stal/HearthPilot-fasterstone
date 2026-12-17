@@ -6,7 +6,18 @@ internal static class Retail3722Proof
 {
     internal static void Run()
     {
-        CardFactsProof.RunWithoutClient();
+        // CardFactsProof resolves facts/ relative to the simulator root.
+        var originalDirectory = Directory.GetCurrentDirectory();
+        try
+        {
+            if (Directory.Exists("fasterstone/facts"))
+                Directory.SetCurrentDirectory("fasterstone");
+            CardFactsProof.RunWithoutClient();
+        }
+        finally
+        {
+            Directory.SetCurrentDirectory(originalDirectory);
+        }
         StandardSetsProof.Run(selectedProofs: new Action[] {
             B18TYoggCardsProof.Run, TimeAdmralHooktailProof.Run, EyemaulProof.Run,
             BashanaRunetotemProof.Run, B16AutoplayEmeraldProof.Run
@@ -24,9 +35,9 @@ internal static class Retail3722Proof
             var player = game.Player1;
             player.BaseMana = 5;
             var seal = Add(player, "BE_EVENT_106");
-            Core2026Proof.Check(seal.Card.Implemented && seal.Cost == 4, "Arcane Seal is a playable 4-Cost spell");
+            Core2026Proof.Check(seal.Card.Implemented && seal.Cost == 5, "Arcane Seal is a playable 5-Cost spell");
             Core2026Proof.Check(game.Process(PlayCardTask.Any(player, seal)), "Arcane Seal play accepted");
-            Core2026Proof.Check(player.BaseMana == 6 && player.RemainingMana == 1, "Arcane Seal grants an empty Mana Crystal");
+            Core2026Proof.Check(player.BaseMana == 6 && player.RemainingMana == 0, "Arcane Seal grants an empty Mana Crystal");
             Core2026Proof.Check((player.Choice != null) == initialCthun, "Arcane Seal offers a choice only with C'Thun in the starting deck");
             if (initialCthun)
             {

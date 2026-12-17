@@ -39,7 +39,10 @@ namespace SabberStoneCore.CardSets.Client.Sets
             card.Implemented = true;
             card.Power = new Power {
                 Enchant = new Enchant(Effects.Attack_N(0), Effects.Health_N(0)) { UseScriptTag = true },
-                DeathrattleTask = new CustomTask((g, c, s, t, stack) => Generic.DrawCard(c, ((Enchantment)t).CapturedCard))
+                DeathrattleTask = new CustomTask((g, c, s, t, stack) => {
+                    var captured = ((Enchantment)t).CapturedCard;
+                    if (captured != null) Generic.DrawCard(c, captured);
+                })
             };
         }
     }

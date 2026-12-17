@@ -189,6 +189,16 @@ namespace SabberStoneCore.Model.Zones
             Array.Sort(_entities,0,_count,Comparer<IPlayable>.Create((left,right)=>left.Id.CompareTo(right.Id)));
         }
 
+        internal void SetSimulationOrder(IPlayable[] order)
+        {
+            if (order.Length != _count || order.Distinct().Count() != _count ||
+                order.Any(card => !ReferenceEquals(card.Zone, this)))
+                throw new InvalidOperationException("Simulation order must permute the existing deck.");
+            OwnSlots();
+            Game.NoteMutation();
+            Array.Copy(order, _entities, _count);
+        }
+
 		public void Shuffle()
 		{
 			OwnSlots();

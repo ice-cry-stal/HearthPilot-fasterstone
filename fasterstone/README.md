@@ -2,6 +2,8 @@
 
 This tree is the offline simulator subset of [KeyStarr/SoloStone](https://github.com/KeyStarr/SoloStone), based on revision `840a01a`. HearthPilot extends card and rule behavior, JSON snapshot restoration, and engine proofs for Hearthstone 37.2.2.
 
+The Patch 37.2.2 hotfix **Build 260747** (2026-12-16) raised Arcane Seal (`BE_EVENT_106`) from 4 to 5 Mana. The simulator now handles null `CapturedCard` values safely and includes Old God damage in the lethal search upper bound. Thread-local hooks let simulations intercept random draws and random number generation. Simulations can also set deck order and apply observed actions.
+
 - `engine/SabberStoneCore/` implements game state, rules, legal actions, and card effects.
 - `sim/HsSim/` hosts deterministic game setup, simulation, and canonical state.
 - `facts/` and `data/` contain card facts, pool data, and offline rules.

@@ -23,6 +23,10 @@ flowchart LR
 
 ## FasterStone 离线高速模拟器
 
+FasterStone 已同步 37.2.2 补丁的 **Build 260747** 热修复（2026-12-16），奥术封印（`BE_EVENT_106`）从 4 费调整为 5 费。标准模式牌组库也更新了主厨德的牌表。
+
+模拟器修复了 `CapturedCard` 为空时的异常，`LethalSolver` 在估算斩杀伤害上限时会计入古神伤害。决策助手在四选一时会考虑后续激活场上克苏恩的收益，并评估是否使用回溯（Rewind）。
+
 FasterStone 基于 KeyStarr/SoloStone `8f58654`（37.0.0 补丁），源自采用 AGPL-3.0 的 HearthSim/SabberStone。它加入了 37.2.2 卡牌、克苏恩（C'Thun）和古神规则、离线随机生成卡池，以及 [52 套标准模式牌组](exp/standard-decks-v3722.json)。
 
 通过写时复制克隆、惰性状态借用及搜索分支缓存等一系列无损仿真优化，FasterStone 在保持与原引擎一致性无差异的前提下，将 Beam EV 和 Gumbel 搜索分别提速约 6.65× 和 6.8×。
@@ -36,6 +40,7 @@ python -m pip install -r requirements.txt
 dotnet build exp/Experiment.csproj -c Release
 dotnet build fasterstone/tests/engine-proof/EngineProof.csproj -c Release
 dotnet run --project fasterstone/tests/engine-proof/EngineProof.csproj -c Release --no-build -- --b13-tag-isolation-only
+dotnet run --project fasterstone/tests/engine-proof/EngineProof.csproj -c Release --no-build -- --retail-3722-only
 dotnet exp/bin/Release/net10.0/Experiment.dll advisor-live-smoke
 dotnet exp/bin/Release/net10.0/Experiment.dll mulligan-sampling-verify
 dotnet exp/bin/Release/net10.0/Experiment.dll autostone-beam-ev-verify

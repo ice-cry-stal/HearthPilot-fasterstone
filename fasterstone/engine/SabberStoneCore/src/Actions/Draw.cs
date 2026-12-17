@@ -25,6 +25,9 @@ namespace SabberStoneCore.Actions
     public static partial class Generic
 #pragma warning disable CS1591
     {
+        [ThreadStatic]
+        public static Action<Controller, int> BeforeRandomDraw;
+
         private static bool AddDrawnHandPhase(Controller controller, IPlayable card)
         {
             if (card == null) return false;
@@ -46,6 +49,8 @@ namespace SabberStoneCore.Actions
 
         private static IPlayable ResolveDraw(Controller controller, IPlayable selected)
         {
+            if (BeforeRandomDraw != null && selected == null && controller.DeckZone.Count > 1)
+                BeforeRandomDraw(controller, controller.DeckZone.Count);
             if (selected != null && selected.Zone != controller.DeckZone)
                 return DrawFrom(controller, selected.Controller, selected);
             if (!PreDrawPhase(controller)) return null;
@@ -58,6 +63,8 @@ namespace SabberStoneCore.Actions
             if (recipient.Game != deckOwner.Game || selected != null && selected.Zone != deckOwner.DeckZone)
                 throw new ArgumentException("Draw source must be in the specified game's source deck.");
             if (deckOwner.DeckZone.IsEmpty) { PreDrawPhase(recipient, true); return null; }
+            if (BeforeRandomDraw != null && selected == null && deckOwner.DeckZone.Count > 1)
+                BeforeRandomDraw(recipient, deckOwner.DeckZone.Count);
             var playable = deckOwner.DeckZone.Draw(selected);
             using var transfer=recipient.Game.Facts.CardTransfer(playable,deckOwner.Id,Zone.DECK);
             if (playable.Controller != recipient)
