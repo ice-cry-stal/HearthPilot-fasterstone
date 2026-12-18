@@ -181,6 +181,10 @@ def rate_success(wins, games):
     return wins / games if games else None
 
 
+def has_deck_swaps(rows):
+    return len(next(iter(rows), ())) == 3
+
+
 def read_results(path):
     rows = {}
     with path.open(encoding="utf-8-sig") as stream:
@@ -189,14 +193,35 @@ def read_results(path):
                 continue
             row = json.loads(line)
             key = row["Seed"], row["Seat"]
+            deck_swap = row.get("DeckSwap")
+            if rows and has_deck_swaps(rows) != (deck_swap is not None):
+                raise ValueError(f"Mixed rows with and without DeckSwap in {path}")
+            if deck_swap is not None:
+                if type(deck_swap) is not int or deck_swap not in (0, 1):
+                    raise ValueError(f"Invalid DeckSwap {deck_swap!r} in {path}")
+                key += (deck_swap,)
             if key in rows:
                 raise ValueError(f"Duplicate duel seed/seat {key} in {path}")
             rows[key] = row
     return rows
 
 
+def complete_seed_games(rows):
+    slots = ((1, 0), (2, 0), (1, 1), (2, 1)) if has_deck_swaps(rows) else ((1,), (2,))
+    for seed in {key[0] for key in rows}:
+        games = tuple(rows.get((seed, *slot)) for slot in slots)
+        if all(row is not None and row["Winner"] >= 0 for row in games):
+            yield games
+
+
 def win(row):
     return row["Winner"] == row["Seat"]
+
+
+def exact_binomial_p(wins, losses):
+    n = wins + losses
+    tail = sum(math.comb(n, k) for k in range(min(wins, losses) + 1))
+    return float(min(Fraction(1), Fraction(2 * tail, 1 << n)))
 
 
 def comparison(new, base):
@@ -205,13 +230,26 @@ def comparison(new, base):
     both_win = outcomes.count((True, True))
     gained = outcomes.count((True, False))
     lost = outcomes.count((False, True))
-    discordant = gained + lost
-    tail = sum(math.comb(discordant, k) for k in range(min(gained, lost) + 1))
-    exact_p = min(Fraction(1), Fraction(2 * tail, 1 << discordant))
     return dict(common_games=len(common), new_wins=both_win + gained, base_wins=both_win + lost,
                 diff_pp=rate_success(100 * (gained - lost), len(common)), both_win=both_win,
                 flipped_L_to_W=gained, flipped_W_to_L=lost, both_lose=outcomes.count((False, False)),
-                mcnemar_p=float(exact_p))
+                mcnemar_p=exact_binomial_p(gained, lost))
+
+
+def mirror_stats(valid):
+    # Each seat-1 game has the same deal as seat 2 with deck ownership reversed.
+    pairs = sweeps0 = sweeps1 = 0
+    for (seed, seat, swap), first in valid.items():
+        if seat != 1:
+            continue
+        second = valid.get((seed, 2, 1 - swap))
+        if second is None:
+            continue
+        pairs += 1
+        sweeps0 += first["Winner"] == 1 and second["Winner"] == 2
+        sweeps1 += first["Winner"] == 2 and second["Winner"] == 1
+    return dict(mirror_pairs=pairs, sweeps0=sweeps0, sweeps1=sweeps1,
+                mirror_mcnemar_p=exact_binomial_p(sweeps0, sweeps1))
 
 
 def summarize(rows, baseline=None, seconds=None):
@@ -222,9 +260,17 @@ def summarize(rows, baseline=None, seconds=None):
         return dict(games=len(games), wins=wins, winrate=rate_success(wins, len(games)),
                     wilson_ci95=wilson(wins, len(games)))
 
-    pairs = [int(win(row)) + int(win(valid[seed, 2]))
-             for (seed, seat), row in valid.items() if seat == 1 and (seed, 2) in valid]
-    seed_rates = [pair / 2 for pair in pairs]
+    swap_decks = has_deck_swaps(rows)
+    seed_wins = []
+    seed_wins0 = seed_wins1 = 0
+    for games in complete_seed_games(rows):
+        w0 = sum(map(win, games))
+        seed_wins.append(w0)
+        if swap_decks:
+            w1 = sum(r["Winner"] == 3 - r["Seat"] for r in games)
+            seed_wins0 += w0 > w1
+            seed_wins1 += w1 > w0
+    seed_rates = [wins / (4 if swap_decks else 2) for wins in seed_wins]
     seed_mean = mean(seed_rates) if seed_rates else None
     seed_ci = [None, None]
     if len(seed_rates) > 1:
@@ -245,8 +291,15 @@ def summarize(rows, baseline=None, seconds=None):
                    draws=sum(r["Winner"] == 0 for r in games),
                    S1=seat_stats([r for r in games if r["Seat"] == 1]),
                    S2=seat_stats([r for r in games if r["Seat"] == 2]),
-                   paired_seeds=len(pairs), both_win=pairs.count(2), split=pairs.count(1), both_lose=pairs.count(0),
-                   mean_seed_wr=seed_mean, seed_wr_ci95=seed_ci,
+                   paired_seeds=len(seed_wins))
+    if swap_decks:
+        summary.update(swap_decks=1, D0=seat_stats([r for (_, _, d), r in valid.items() if d == 0]),
+                       D1=seat_stats([r for (_, _, d), r in valid.items() if d == 1]),
+                       seed_wins0=seed_wins0, seed_wins1=seed_wins1, seed_ties=len(seed_wins) - seed_wins0 - seed_wins1,
+                       seed_sign_p=exact_binomial_p(seed_wins0, seed_wins1), **mirror_stats(valid))
+    else:
+        summary.update(both_win=seed_wins.count(2), split=seed_wins.count(1), both_lose=seed_wins.count(0))
+    summary.update(mean_seed_wr=seed_mean, seed_wr_ci95=seed_ci,
                    avgDecisionMs=avg_decision_ms,
                    avgTurnMs=avg_decision_ms if avg_turn_ms is None else avg_turn_ms,
                    maxDecisionMs=max((r["MaxDecisionMs"] for r in games if r.get("MaxDecisionMs") is not None), default=None),
@@ -265,7 +318,10 @@ def print_summary(summary):
         return "n/a" if value is None else f"{100 * value:.2f}%"
 
     print(f"{'Scope':<9} {'Games':>6} {'Wins':>6} {'Win rate':>10} {'95% interval':>23}")
-    for label, stats in (("All", summary), ("Seat 1", summary["S1"]), ("Seat 2", summary["S2"])):
+    scopes = [("All", summary), ("Seat 1", summary["S1"]), ("Seat 2", summary["S2"])]
+    if summary.get("swap_decks"):
+        scopes.extend([("Swap 0", summary["D0"]), ("Swap 1", summary["D1"])])
+    for label, stats in scopes:
         lo, hi = map(percent, stats["wilson_ci95"])
         print(f"{label:<9} {stats.get('valid', stats['games']):>6} {stats['wins']:>6} "
               f"{percent(stats['winrate']):>10} {f'{lo} to {hi}':>23}")
@@ -281,6 +337,8 @@ def main():
     parser.add_argument("--baseline", type=Path)
     parser.add_argument("--first", type=int, default=6800000)
     parser.add_argument("--seeds", type=int, default=200)
+    parser.add_argument("--swap-decks", type=int, choices=(0, 1), default=0,
+                        help="Play both deck assignments in both seats for four games per seed.")
     parser.add_argument("--workers", type=int, default=24)
     parser.add_argument("--procs", type=int, default=8,
                         help="Number of parallel Experiment.dll shard processes (clamped to seeds and workers).")
@@ -304,11 +362,14 @@ def main():
 
         path = args.out.resolve()
         procs = min(args.procs, args.seeds, args.workers)
+        options = search_options(args)
+        if args.swap_decks:
+            options["swap_decks"] = 1
         with gpu_server(args, args.ckpt) as port:
             def command(first, seeds, workers, out):
                 return worker_command(args, "autostone-duel", first=first, seeds=seeds, workers=workers,
                                       model=f"gpu:127.0.0.1:{port}/0", out=out, lethal_ms=args.lethal_ms,
-                                      **search_options(args))
+                                      **options)
 
             if procs == 1:
                 run = subprocess.run(command(args.first, args.seeds, args.workers, path), cwd=EXP, text=True,
@@ -332,6 +393,8 @@ def main():
         seconds = json.loads(destination.read_text(encoding="utf-8")).get("seconds")
     baseline = read_results(args.baseline) if args.baseline is not None else None
     summary = summarize(read_results(path), baseline, seconds)
+    if args.analyze_only is None and args.swap_decks and not summary.get("swap_decks"):
+        raise RuntimeError("Worker did not return DeckSwap records for --swap-decks 1")
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_text(json.dumps(summary, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     print_summary(summary)

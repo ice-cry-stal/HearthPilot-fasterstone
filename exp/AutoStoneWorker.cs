@@ -2191,6 +2191,7 @@ internal static partial class TurnValueExperiment
         public readonly ImportedDeck[] Decks;
         public readonly BrainOptions Brain;
         private readonly ImportedDeck[] primarySubset;
+        public bool HasPrimarySubset => primarySubset != null;
 
         public AutoRun(Dictionary<string, string> options, int seeds)
         {
@@ -2210,8 +2211,8 @@ internal static partial class TurnValueExperiment
             InstallPool(Decks);
         }
 
-        public void Play(int groupK, Action<int, int, int, int, ImportedDeck, ImportedDeck> play) =>
-            Parallel.For(0, checked(Games * groupK), new ParallelOptions { MaxDegreeOfParallelism = Workers }, i =>
+        public void Play(int groupK, Action<int, int, int, int, ImportedDeck, ImportedDeck> play, bool serial = false) =>
+            Parallel.For(0, checked(Games * groupK), new ParallelOptions { MaxDegreeOfParallelism = serial ? 1 : Workers }, i =>
             {
                 int pair = i / groupK, group = i % groupK;
                 int seed = First + pair / 2, seat = pair % 2 + 1;
@@ -2649,13 +2650,15 @@ internal static partial class TurnValueExperiment
         [property: JsonIgnore] long DecisionTicks, double? MaxDecisionMs = null, double? MaxTurnMs = null,
         double? AvgTurnMs = null, int? TimedTurns = null,
         [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string Error = null,
-        int TurnsSeat1 = 0, int TurnsSeat2 = 0, int MissedFreeDamageSeat1 = 0, int MissedFreeDamageSeat2 = 0);
+        int TurnsSeat1 = 0, int TurnsSeat2 = 0, int MissedFreeDamageSeat1 = 0, int MissedFreeDamageSeat2 = 0,
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? DeckSwap = null);
 
     public static int AutoStoneDuel(string[] args) => AutoStoneDuelCore(args, mineHpProbe: false);
 
     private static int AutoStoneDuelCore(string[] args, bool mineHpProbe)
     {
         var options = V7Options(args);
+        bool swapDecks = SrbFlag(options, "swap_decks", false);
         string outPath = mineHpProbe ? V7Required(options, "out") : options.GetValueOrDefault("out", "games.jsonl");
         string turnLogPath = options.GetValueOrDefault("turn_log");
         bool logTurns = !string.IsNullOrWhiteSpace(turnLogPath);
@@ -2680,6 +2683,9 @@ internal static partial class TurnValueExperiment
             if (search.ExplainLog.Length > 0) AutopsyCheckOutputPaths(search.ExplainLog, search.EvDiagLog);
         }
         var run = new AutoRun(options, seeds: 50);
+        if (swapDecks && (mineHpProbe || run.HasPrimarySubset))
+            throw new ArgumentException("swap_decks=1 cannot be combined with primary_deck, primary_decks or autostone-hp-probe-mine.");
+        int totalGames = checked(run.Games * (swapDecks ? 2 : 1));
         var v63 = AutoV63Context.Create(search, run.Brain);
         var truncOpp = AutoTruncOppContext.Create(search, options, run);
         int lethalMs = V7Int(options, "lethal_ms", 15);
@@ -2699,14 +2705,19 @@ internal static partial class TurnValueExperiment
             EvDiagLog = "",
         };
         if (opponentModel != null) opponentSearch.RequireClockHead(opponentModel);
+        // GPU batch size can change close decisions in a deterministic self-comparison.
+        bool isolateMirror = swapDecks && search.DeterministicSearch && opponentModel != null && search == opponentSearch
+            && (options["model"] == opponentSpec || SrbFlag(options, "mirror_isolate", false));
         var writers = logTurns ? AutopsyOpenOutputs(outPath, turnLogPath) : (V7Output(outPath), null);
         using var output = writers.Item1;
         using var turnOutput = writers.Item2;
-        var results = new AutoDuelGame[run.Games];
+        var results = new AutoDuelGame[totalGames];
         int probeCount = 0;
         var timer = Stopwatch.StartNew();
-        run.Play(1, (index, seed, seat, _, primary, opponent) =>
+        run.Play(swapDecks ? 2 : 1, (index, seed, seat, deckSwap, rawPrimary, rawOpponent) =>
         {
+            // Keep both policies in group 0 so each physical seat replays the same RNG in its mirror.
+            var (primary, opponent) = deckSwap == 1 ? (rawOpponent, rawPrimary) : (rawPrimary, rawOpponent);
             var (deck1, deck2) = seat == 1 ? (primary, opponent) : (opponent, primary);
             var trace = new AutoMatchTrace(seed, deck1, deck2, run.Brain, captureOpening: false, privileged: false);
             var learner = new AutoStoneSeatPolicy(model, seed, seat, primary, 0, lethalMs, search, trace, group: 0, mullDraws,
@@ -2734,7 +2745,8 @@ internal static partial class TurnValueExperiment
                 AutoLatency(learner.MaxDecisionTicks, learner.DecisionCount > 0 ? 1 : 0),
                 AutoLatency(learner.MaxTurnTicks, learner.TimedTurns > 0 ? 1 : 0),
                 AutoLatency(learner.DecisionTicks, learner.TimedTurns), learner.TimedTurns, errorMessage,
-                trace.TurnsSeat1, trace.TurnsSeat2, trace.MissedFreeDamageSeat1, trace.MissedFreeDamageSeat2);
+                trace.TurnsSeat1, trace.TurnsSeat2, trace.MissedFreeDamageSeat1, trace.MissedFreeDamageSeat2,
+                DeckSwap: swapDecks ? deckSwap : null);
             results[index] = result;
             if (!mineHpProbe) AutoWrite(output, result);
             if (winner >= 0 && autopsy != null)
@@ -2751,21 +2763,22 @@ internal static partial class TurnValueExperiment
                 }
                 return false;
             }
-        });
+        }, serial: isolateMirror);
         var valid = results.Where(g => g.Winner >= 0).ToArray();
         if (mineHpProbe)
         {
             Console.WriteLine(JsonSerializer.Serialize(new
             {
-                games = run.Games, valid = valid.Length, errors = run.Games - valid.Length,
+                games = results.Length, valid = valid.Length, errors = results.Length - valid.Length,
                 probes = probeCount, seconds = timer.Elapsed.TotalSeconds
             }));
-            return valid.Length == run.Games ? 0 : 1;
+            return valid.Length == results.Length ? 0 : 1;
         }
         var stats = Count(valid);
         Console.WriteLine(JsonSerializer.Serialize(new
         {
-            games = run.Games, valid = stats.games, errors = run.Games - stats.games, stats.wins, stats.draws, stats.winrate,
+            games = results.Length, valid = stats.games, errors = results.Length - stats.games, stats.wins, stats.draws, stats.winrate,
+            swap_decks = swapDecks ? 1 : 0,
             S1 = SeatStats(1), S2 = SeatStats(2),
             avgDecisionMs = AutoLatency(valid.Sum(g => g.DecisionTicks), valid.Sum(g => (long)g.Steps)),
             avgSteps = valid.Length == 0 ? (double?)null : valid.Average(g => g.Steps),
@@ -2777,7 +2790,7 @@ internal static partial class TurnValueExperiment
             MissedFreeDamageSeat2 = valid.Sum(g => g.MissedFreeDamageSeat2),
             seconds = timer.Elapsed.TotalSeconds
         }));
-        return valid.Length == run.Games ? 0 : 1;
+        return valid.Length == results.Length ? 0 : 1;
 
         static (int games, int wins, int draws, double? winrate) Count(AutoDuelGame[] games)
         {
