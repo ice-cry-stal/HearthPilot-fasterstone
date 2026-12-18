@@ -76,6 +76,7 @@ internal static partial class TurnValueExperiment
         public bool PoweredUp { get; set; }
         public string DarkGiftCardId { get; set; }
         public string StoredSpellCardId { get; set; }
+        public string[] CapturedCardIds { get; set; } = [];
         public bool Taunt { get; set; }
         public bool DivineShield { get; set; }
         public bool Rush { get; set; }
@@ -466,6 +467,20 @@ internal static partial class TurnValueExperiment
                         PayloadPolicy.Copy | PayloadPolicy.Silence | PayloadPolicy.ShowOwner);
                     if (hc.CardId == "MEND_046t") ent[GameTag.TAG_SCRIPT_DATA_NUM_1] = carved.Id;
                     ent.Card.UpdateHistoryDisplays(ent);
+                }
+            }
+            if (hc.CardId == "CAP_805t" && hc.CapturedCardIds is { Length: > 0 })
+            {
+                var captureEnchant = TryCard("CAP_805e");
+                if (captureEnchant != null)
+                {
+                    foreach (var rawCapturedId in hc.CapturedCardIds)
+                    {
+                        var capturedId = rawCapturedId?.Trim();
+                        if (string.IsNullOrEmpty(capturedId)) continue;
+                        var captured = SafeLookupCard(capturedId, fallbackMinion: true, warnings, "灵质捕获随从");
+                        Enchantment.GetInstance(p1, ent, ent, captureEnchant).CapturedCard = captured;
+                    }
                 }
             }
 
@@ -1501,6 +1516,7 @@ internal static partial class TurnValueExperiment
         EntityId = o.EntityId, CardId = o.CardId, Cost = o.Cost, Attack = o.Attack, Health = o.Health,
         ScriptData1 = o.ScriptData1, ScriptData2 = o.ScriptData2, PoweredUp = o.PoweredUp,
         DarkGiftCardId = o.DarkGiftCardId, StoredSpellCardId = o.StoredSpellCardId,
+        CapturedCardIds = o.CapturedCardIds,
         Taunt = o.Taunt, DivineShield = o.DivineShield, Rush = o.Rush, Charge = o.Charge,
         Lifesteal = o.Lifesteal, Reborn = o.Reborn, Windfury = o.Windfury, Stealth = o.Stealth,
         Poisonous = o.Poisonous, Elusive = o.Elusive,
