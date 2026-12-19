@@ -476,3 +476,20 @@ class LiveHistoryTests(unittest.TestCase):
         self.assertEqual(["JAIL_850e2", "JAIL_850e"], fire_fly["enchantments"])
         self.assertEqual(1, fire_fly["dormant"])
         self.assertEqual(1, fire_fly["dormantTurns"])
+
+    def test_snapshot_extracts_native_dormant_timer_from_condition_enchant(self):
+        # Native Dreadseed helpers have no DORMANT tag: SCORE_VALUE_1 is the printed duration and
+        # SCORE_VALUE_2 counts elapsed controller turns.
+        self.entity(90, "EDR_840t", 2, "PLAY", "MINION", ZONE_POSITION=1,
+                    ATK=2, HEALTH=2, DORMANT=1)
+        self.entity(91, "EDR_840t1e", 2, "PLAY", "ENCHANTMENT", ATTACHED=90,
+                    DORMANT_AWAKEN_CONDITION_ENCHANT=1, SCORE_VALUE_1=2)
+        board = self.tracker.build_advise_request()["enemyBoard"]
+        hound = next(card for card in board if card["entityId"] == 90)
+        self.assertEqual(2, hound["dormant"])
+        self.assertEqual(2, hound["dormantTurns"])
+        self.power("TAG_CHANGE Entity=91 tag=SCORE_VALUE_2 value=1")
+        board = self.tracker.build_advise_request()["enemyBoard"]
+        hound = next(card for card in board if card["entityId"] == 90)
+        self.assertEqual(1, hound["dormant"])
+        self.assertEqual(1, hound["dormantTurns"])

@@ -1203,9 +1203,16 @@ class PowerLogTracker:
             if (not other.card_id or other.tag("CARDTYPE") != "ENCHANTMENT"
                     or other.tag("ZONE") != "PLAY" or other.itag("ATTACHED") != entity.id):
                 continue
-            if other.card_id not in {"JAIL_850e", "JAIL_997e3"} and other.itag("DORMANT") != 1:
+            # Native Dreadseed/JAIL helpers carry DORMANT_AWAKEN_CONDITION_ENCHANT=1 without a DORMANT tag:
+            # SCORE_VALUE_1 is the printed duration and SCORE_VALUE_2 counts elapsed controller turns.
+            if (other.card_id not in {"JAIL_850e", "JAIL_997e3"}
+                    and other.itag("DORMANT") != 1
+                    and other.itag("DORMANT_AWAKEN_CONDITION_ENCHANT") != 1):
                 continue
-            timer = max(other.itag("TAG_SCRIPT_DATA_NUM_1"), other.itag("451"), other.itag("DORMANT"))
+            if other.itag("DORMANT_AWAKEN_CONDITION_ENCHANT") == 1 and other.itag("SCORE_VALUE_1") > 0:
+                timer = max(0, other.itag("SCORE_VALUE_1") - other.itag("SCORE_VALUE_2"))
+            else:
+                timer = max(other.itag("TAG_SCRIPT_DATA_NUM_1"), other.itag("451"), other.itag("DORMANT"))
             turns = max(turns, timer)
         return turns
 
