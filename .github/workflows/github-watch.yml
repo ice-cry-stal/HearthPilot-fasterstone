@@ -1,0 +1,65 @@
+name: GitHub commit notifications
+
+on:
+  schedule:
+    # 10:00 and 16:00 Beijing time (UTC+8)
+    - cron: "0 2,8 * * *"
+  workflow_dispatch:
+    inputs:
+      test_notification:
+        description: "只发送一条测试推送，不检查仓库"
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: github-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Restore watch state
+        run: |
+          mkdir -p .github
+          if git fetch --depth=1 origin github-watch-state 2>/dev/null \
+             && git cat-file -e FETCH_HEAD:.github/github-watch-state.json 2>/dev/null; then
+            git show FETCH_HEAD:.github/github-watch-state.json > .github/github-watch-state.json
+            cp .github/github-watch-state.json "$RUNNER_TEMP/github-watch-state.old.json"
+          fi
+
+      - name: Check watched repositories
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          BARK_DEVICE_KEY: ${{ secrets.BARK_DEVICE_KEY }}
+          BARK_PUSH_URL: ${{ vars.BARK_PUSH_URL }}
+          TEST_NOTIFICATION: ${{ inputs.test_notification }}
+          WATCH_STATE_PATH: .github/github-watch-state.json
+        run: python3 .github/scripts/github_watch.py
+
+      - name: Save watch state
+        run: |
+          state=".github/github-watch-state.json"
+          if [ ! -f "$state" ]; then
+            echo "no watch state to save"
+            exit 0
+          fi
+          if [ -f "$RUNNER_TEMP/github-watch-state.old.json" ] && cmp -s "$state" "$RUNNER_TEMP/github-watch-state.old.json"; then
+            echo "watch state unchanged"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          export GIT_INDEX_FILE="$RUNNER_TEMP/github-watch-index"
+          rm -f "$GIT_INDEX_FILE"
+          git add -f "$state"
+          tree=$(git write-tree)
+          commit=$(git commit-tree "$tree" -m "Update GitHub watch state")
+          git push --force origin "$commit:refs/heads/github-watch-state"
