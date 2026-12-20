@@ -915,6 +915,10 @@ internal static partial class TurnValueExperiment
             }
             // The minion is already in play. Install its zone effects without running summon effects.
             var ent = Entity.FromCard(ctrl, card, tags);
+            // Already-awake native-dormant minions (e.g. Dreadseeds EDR_840t/t1/t2) must not be
+            // re-slept by BoardZone.Add -> DormantRules.Initialize when the live snapshot says awake.
+            if (ent is Minion liveMinion && b.Dormant <= 0 && card.Dormant != null)
+                DormantRules.MarkAwake(liveMinion);
             if (ent is BoardObject boardObject) ctrl.BoardZone.Add(boardObject);
             else ctrl.BoardZone.Add((Minion)ent);
             if (b.ScriptData1 != 0) ent[GameTag.TAG_SCRIPT_DATA_NUM_1] = b.ScriptData1;
@@ -1097,7 +1101,7 @@ internal static partial class TurnValueExperiment
         m[GameTag.SPELLPOWER] = Math.Max(0, b.SpellPower);
         if (b.ScriptData1 != 0) m[GameTag.TAG_SCRIPT_DATA_NUM_1] = b.ScriptData1;
         if (b.ScriptData2 > 0) m[GameTag.TAG_SCRIPT_DATA_NUM_2] = b.ScriptData2;
-        if (b.Dormant <= 0 && !DormantRules.HasState(m))
+        if (b.Dormant <= 0 && (!DormantRules.HasState(m) || !m.IsDormant))
         {
             m[GameTag.DORMANT] = 0;
             m[GameTag.DORMANT_VISUAL] = 0;
@@ -1111,7 +1115,16 @@ internal static partial class TurnValueExperiment
 
     private static void SyncLiveDormantMinion(Game game, Minion m, LiveBoardEntityDto b, List<string> warnings)
     {
-        if (b.Dormant <= 0 || b.Silenced || DormantRules.HasState(m)) return;
+        if (b.Dormant <= 0 || b.Silenced) return;
+        bool alreadyHasState = DormantRules.HasState(m);
+        if (alreadyHasState)
+        {
+            // Native timed-dormant minions enter with printed turns in PopulateBoard; resync
+            // remaining turns when the live snapshot reports a shorter/different counter.
+            if (b.DormantTurns <= 0 || m.Card.Dormant?.Turns is not > 0
+                || DormantRules.TurnsRemaining(m) == b.DormantTurns)
+                return;
+        }
         var enchantmentIds = b.Enchantments ?? Array.Empty<string>();
         var statEnchantments = enchantmentIds
             .Select(TryCard)
