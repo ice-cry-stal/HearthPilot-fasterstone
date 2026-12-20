@@ -758,7 +758,7 @@ class AdvisorOverlayApp:
         # Evaluate settled snapshots at EOF so historical turns do not trigger requests.
         with self.tracker_lock:
             tracker = self.tracker
-            if not self.model_ready or not tracker.in_game or tracker.block_depth:
+            if not self.model_ready or not tracker.in_game:
                 return
             choice = tracker.pending_choice
             request = None
@@ -769,6 +769,8 @@ class AdvisorOverlayApp:
             if request is not None and request["type"] in ("choose", "mulligan"):
                 signature = (request["type"], tracker.match_generation,
                              tracker.advisor_choice_id(request), request)
+            elif tracker.block_depth:
+                return
             elif tracker.is_our_main_turn():
                 state = tracker.state_signature()
                 if state is None:

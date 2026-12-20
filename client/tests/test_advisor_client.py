@@ -1271,6 +1271,29 @@ class OverlayTests(unittest.TestCase):
         self.assertIsNone(app.last_scheduled_sig)
         self.assertEqual(1, app.req_seq)
 
+    def test_live_dispatch_waits_for_discover_task_list_but_not_block_end(self):
+        app = self.make_app()
+        tracker = app.tracker
+        tracker.player_names["Local"] = 1
+        app._submit_advice = Mock()
+        tracker.feed_line("GameState.DebugPrintPower() - BLOCK_START BlockType=PLAY")
+        app._request_current_advice()
+        app._submit_advice.assert_not_called()
+
+        tracker.feed_line("PowerProcessor.PrepareHistoryForCurrentTaskList() - m_currentTaskList=45")
+        choices = "GameState.DebugPrintEntityChoices() - "
+        tracker.feed_line(choices + "id=7 Player=Local TaskList=45 ChoiceType=GENERAL CountMin=1 CountMax=1")
+        tracker.feed_line(choices + "Entities[0]=[id=70 zone=SETASIDE cardId=TEST_001 player=1]")
+        app._request_current_advice()
+        app._submit_advice.assert_not_called()
+
+        tracker.feed_line("PowerProcessor.EndCurrentTaskList() - m_currentTaskList=45")
+        self.assertGreater(tracker.block_depth, 0)
+        app._request_current_advice()
+        app._request_current_advice()
+        app._submit_advice.assert_called_once_with(tracker.advisor_request())
+        self.assertEqual("choose", app._submit_advice.call_args.args[0]["type"])
+
     def test_live_dispatch_routes_discover_and_mulligan_to_distinct_requests(self):
         app = self.make_app()
         tracker = app.tracker
