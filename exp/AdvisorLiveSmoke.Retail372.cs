@@ -126,6 +126,7 @@ internal static partial class TurnValueExperiment
         VerifyWickerfangLegCopy();
         Console.WriteLine("advisor-live-smoke: six 37.2.0 Standard events passed");
         VerifyStoredTreantAndOldGodAlias();
+        VerifyEctoplasmLiveSync();
         VerifyCthunDruid();
         VerifyDormantLiveSync();
         VerifyUnknownDeadMinions();
@@ -684,6 +685,31 @@ internal static partial class TurnValueExperiment
             Assert(opponentView.EventType == 13 && !opponentView.IsOwn && opponentView.SourceCardId == "BE_014" &&
                 opponentView.TargetCardId == "CATA_131" && opponentView.TargetSide == 2,
                 "burned-card history did not remain public across seat projection");
+        }
+
+        void VerifyEctoplasmLiveSync()
+        {
+            var ectoplasm = Hand("CAP_805t", 701);
+            ectoplasm.CapturedCardIds = [yeti, crocolisk];
+            var request = Request("PRIEST", [ectoplasm]);
+            var game = Build(request);
+            var spell = game.Player1.HandZone.Single();
+            Assert(spell.AppliedEnchantments?.Count(e => e.Card.Id == "CAP_805e") == 2,
+                "live CAP_805t did not attach captured CAP_805e enchantments");
+
+            foreach (var variant in new[] { game.CloneExact(), Fair(game).FingerprintGame, Restore(game) })
+            {
+                var handSpell = variant.Player1.HandZone.Single(c => c.Card.Id == "CAP_805t");
+                Play(variant, handSpell.Id);
+                Assert(variant.Player1.BoardZone.Select(m => m.Card.Id).SequenceEqual([yeti, crocolisk]),
+                    $"live CAP_805t summoned [{string.Join(',', variant.Player1.BoardZone.Select(m => m.Card.Id))}] instead of [{yeti},{crocolisk}]");
+            }
+
+            var empty = Build(Request("PRIEST", [Hand("CAP_805t", 702)]));
+            Play(empty, empty.Player1.HandZone.Single().Id);
+            Assert(empty.Player1.BoardZone.Count == 0,
+                "empty CAP_805t unexpectedly summoned minions");
+            Console.WriteLine("advisor-live-smoke: Ectoplasm live sync passed");
         }
 
         void VerifyCthunDruid()
