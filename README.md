@@ -114,6 +114,51 @@ python exp/eval_autostone.py --analyze-only data/paired.jsonl
 
 在蛋战单牌组专项评测中，`v6 vs v5` 的胜率为 **81.25%**（`325/400`）。
 
+## dev 分支近期更新
+
+- 已合并社区 PR：#4 在实时快照中保留原生休眠随从的已唤醒状态；#5 同步实时对局中 Ectoplasm（`CAP_805t`）捕获的随从；#6 支持对称四向对战（`swap_decks=1`）；#7 防止 ForagingSlyvern（`BE_859`）在疲劳时循环抽牌。
+- 已修复 #2：过载锁定量不超过刷新后的 `BaseMana`；`ClearWeapons` 跟踪武器而非英雄的实体 ID，并增加快照校验；支持动态覆盖 `Weapon.HasDeathrattle`。回归验证见 `ManaWeaponProof`。
+- 已修复 #3：`EndCurrentTaskList` 结算后，已就绪的 Discover、Choose 和 Mulligan 请求可绕过尚未关闭的 `BLOCK_START`。已补充回归测试。
+- #1（起手留牌先验 / Firestone）：`Turn0Samples` 已覆盖 Seat 1（4 张）和 Seat 2（5 张），搜索使用 `mull_draws=16`。B2 与 R1 的固定策略消融结果提示，更新策略时保护 `Turn0` 头可能带来约 +0.74 至 +1.06 个百分点的收益。
+
+## v6.2.3 研究进展
+
+**GitHub Releases 尚未发布该版本的权重。** `dev` 仅同步了 [Python 研究代码](exp/v62/)和 [18 套传说牌组目录](exp/standard-decks-legend18.json)。
+
+每组评测覆盖全部 18 套牌组，使用 306 个种子，每个种子与 `r5-3722` 交叉镜像对战 4 局，每个实验臂共 1,224 局。K16 和 PURE 两列均为同模式对战。除另有标注外，双方搜索预算均为 `K16 M12, λ=0.0`。
+
+### `7120000..7120305`
+
+| 实验臂 | K16 | PURE |
+|---|---|---|
+| `A1_r1` (R1_pol + R1_val, max_events=128) | **54.33%** [52.06, 56.60] (S1=60.78%, S2=47.88%, p=1.68e-4) | **57.31%** |
+| `armB2` (max_events=64) | **51.47%** | **58.74%** [56.43, 61.05] (p=9.31e-14) |
+
+R1/B2 的 2×2 策略与价值互换实验显示，原配组合协同效果明显： `A1_r1` (54.33% vs `r1p_b2V` 52.29%, `b2p_r1V` 51.23%; `r1p_chV` 52.37%).
+
+| 其他 K16 实验臂 | λ | 胜率 |
+|---|---:|---:|
+| A0 | 0.002 | 53.51% |
+| A5_soup_r1_r2 | 0.002 | 53.59% |
+| A7_mgold_ce | 0.0 | 53.68% |
+| A8_mgold_sm | 0.0 | 51.14% |
+| A2 (S=21) | 0.002 | 52.37% |
+| A3b (S=45) | 0.0 | 52.21% |
+| A1_r2_ts2 | 0.0 | 51.39% |
+
+单边搜索: R1 K16 vs r5 PURE **72.39%** (+15.07 pp 相对 PURE); R1 PURE vs r5 K16 **33.91%** (r5 提升 +23.41 pp，控制型牌组最高 +29.71 pp)。
+
+### `7200000..7200305`
+
+| 实验臂 | K16 | PURE |
+|---|---|---|
+| `A1_r1` | **53.92%** [51.42, 56.42] (S1=60.62%, S2=47.22%, p=2.00e-3) | **56.45%** |
+| `arm1_cq` (`completed_q` ExIt, 新采集的 EOTs, value_dropout=0.30) | **53.19%** [50.71, 55.66] | **57.64%** [55.32, 59.95] (+1.19 pp) |
+
+尽管离线 EOT BCE/AUC 创下最佳成绩，策略变化仍很小 (`eval_ref_kl=0.00307`).
+
+合并两组评测（612 个种子，2,448 局），**A1_r1 的 K16 胜率为 54.13%**。正在推进跨模型组件归因（policy / EOT / Turn0）、与部署配置一致的数据采集 `passive_anchor.py` (`record=0, plan_reuse=1`)，以及放宽约束的 `completed_q` ExIt。
+
 ## 目录
 
 | 路径 | 内容 |
@@ -121,6 +166,7 @@ python exp/eval_autostone.py --analyze-only data/paired.jsonl
 | `fasterstone/` | 离线模拟器、搜索依赖、卡牌事实与引擎验证 |
 | `exp/` | .NET 搜索、JSON 决策、推理服务、训练、评测和协议测试 |
 | `client/` | 官方日志读取、只读建议浮窗及单元测试 |
+| [`exp/v62/`](exp/v62/) | v6.2.3 Python 研究代码与测试 |
 | `exp/decks/` | 归档的牌组子集 |
 | `tests/r11-speed-client/` | 二进制推理客户端的协议夹具 |
 | `docs/` | 研究记录、开发计划和归档基准报告 |

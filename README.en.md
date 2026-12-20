@@ -114,6 +114,51 @@ To measure the bounded prior, add `ev_rerank_top=4 gumbel_scale=0 eot_eval=neura
 
 In a focused single-deck Egg Warrior evaluation, `v6 vs v5` reached **81.25%** (`325/400`).
 
+## Recent Updates on `dev`
+
+- Merged PRs: #4 keeps awakened native-dormant minions awake in live snapshots; #5 syncs minions captured by live Ectoplasm (`CAP_805t`); #6 enables symmetric four-way duels (`swap_decks=1`); #7 guards against fatigue draw loops in ForagingSlyvern (`BE_859`).
+- Fixed #2: overload locks are capped at refreshed `BaseMana`. `ClearWeapons` tracks the weapon entity ID, not the hero ID, with snapshot validation. Weapons now support a dynamic `Weapon.HasDeathrattle` override. See `ManaWeaponProof` for regression coverage.
+- Fixed #3: once `EndCurrentTaskList` settles, ready Discover, Choose and Mulligan requests can bypass an open `BLOCK_START`. Added a regression test.
+- #1 (mulligan prior / Firestone): `Turn0Samples` already models Seat 1 (4 cards) and Seat 2 (5 cards), with `mull_draws=16` during search. Fixed-policy B2 vs R1 ablations suggest protecting the `Turn0` head during policy updates helps (~+0.74 to +1.06 pp).
+
+## `v6.2.3` Research Progress
+
+**Checkpoints are not yet on GitHub Releases.** Only the [Python research code](exp/v62/) and [18-deck Legend catalog](exp/standard-decks-legend18.json) are synced on `dev`.
+
+Each panel covers all 18 decks over 306 seeds, with four cross-mirror games per seed against `r5-3722` (1,224 games per arm). K16 and PURE columns compare like with like. Both sides use `K16 M12, λ=0.0` for search unless noted.
+
+### `7120000..7120305`
+
+| Arm | K16 | PURE |
+|---|---|---|
+| `A1_r1` (R1_pol + R1_val, max_events=128) | **54.33%** [52.06, 56.60] (S1=60.78%, S2=47.88%, p=1.68e-4) | **57.31%** |
+| `armB2` (max_events=64) | **51.47%** | **58.74%** [56.43, 61.05] (p=9.31e-14) |
+
+The R1/B2 2×2 policy × value swaps suggest strong synergy in the matched `A1_r1` (54.33% vs `r1p_b2V` 52.29%, `b2p_r1V` 51.23%; `r1p_chV` 52.37%).
+
+| Other K16 arms | λ | Win rate |
+|---|---:|---:|
+| A0 | 0.002 | 53.51% |
+| A5_soup_r1_r2 | 0.002 | 53.59% |
+| A7_mgold_ce | 0.0 | 53.68% |
+| A8_mgold_sm | 0.0 | 51.14% |
+| A2 (S=21) | 0.002 | 52.37% |
+| A3b (S=45) | 0.0 | 52.21% |
+| A1_r2_ts2 | 0.0 | 51.39% |
+
+One-sided search: R1 K16 vs r5 PURE **72.39%** (+15.07 pp over PURE); R1 PURE vs r5 K16 **33.91%** (r5 gains +23.41 pp, up to +29.71 pp on control archetypes).
+
+### `7200000..7200305`
+
+| Arm | K16 | PURE |
+|---|---|---|
+| `A1_r1` | **53.92%** [51.42, 56.42] (S1=60.62%, S2=47.22%, p=2.00e-3) | **56.45%** |
+| `arm1_cq` (`completed_q` ExIt, fresh EOTs, value_dropout=0.30) | **53.19%** [50.71, 55.66] | **57.64%** [55.32, 59.95] (+1.19 pp) |
+
+Despite record offline EOT BCE/AUC, the policy barely moved (`eval_ref_kl=0.00307`).
+
+Across both panels (612 seeds, 2,448 games), **A1_r1 won 54.13% at K16**. Ongoing work covers cross-model component attribution (policy / EOT / Turn0), deployment-matched collection with `passive_anchor.py` (`record=0, plan_reuse=1`), and unshackled `completed_q` ExIt.
+
 ## Repository
 
 | Path | Contents |
@@ -121,6 +166,7 @@ In a focused single-deck Egg Warrior evaluation, `v6 vs v5` reached **81.25%** (
 | `fasterstone/` | Offline simulator, search dependencies, card facts, and engine proofs |
 | `exp/` | .NET search, JSON decisions, inference server, trainer, evaluation, and protocol tests |
 | `client/` | Official log reader, read-only recommendation overlay, and unit tests |
+| [`exp/v62/`](exp/v62/) | v6.2.3 Python research code and tests |
 | `exp/decks/` | Archived deck subsets |
 | `tests/r11-speed-client/` | Binary inference client wire fixture |
 | `docs/` | Research notes, development plans, and archived benchmark reports |
