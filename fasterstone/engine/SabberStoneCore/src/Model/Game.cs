@@ -1572,7 +1572,7 @@ namespace SabberStoneCore.Model
 			c.TemporaryMana = 0;
 
 			// overload
-			c.OverloadLocked = c.OverloadOwed;
+			c.OverloadLocked = Math.Min(c.OverloadOwed, Math.Max(0, c.BaseMana));
 			c.OverloadOwed = 0;
             TemporaryRules.ControllerStart(c);
 
@@ -1858,8 +1858,12 @@ namespace SabberStoneCore.Model
             Actions.PayloadRules.CaptureDeaths(this);
 			if (ClearWeapons != null)
 			{
-				foreach (int heroId in ClearWeapons.ToArray())
-                    ((Hero)IdEntityDic[heroId]).RemoveWeapon();
+				foreach (int weaponId in ClearWeapons.ToArray())
+				{
+					if (IdEntityDic.TryGetValue(weaponId, out var entity) && entity is Weapon weapon &&
+					    weapon.Controller?.Hero?.Weapon == weapon)
+						weapon.Controller.Hero.RemoveWeapon();
+				}
 				ClearWeapons = null;
 			}
 
