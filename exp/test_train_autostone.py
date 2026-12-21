@@ -11,11 +11,102 @@ from unittest.mock import patch
 import torch
 import torch.nn.functional as F
 
+import eval_autostone as evaluator
+import eval_combo_bench as combo
+import run_exit_campaign as campaign
 import train_autostone as trainer
 
 
 def write_games(path, games):
     path.write_text("".join(json.dumps(game) + "\n" for game in games), encoding="utf-8")
+
+
+class RuntimeOptionsTest(unittest.TestCase):
+    def test_training_defaults_are_local_to_each_mode(self):
+        for mode, options in (("bc", ["--expert-dirs", "."]),
+                              ("value-ft", ["--init", "a.pt", "--data-dirs", "."]),
+                              ("exit", ["--init", "a.pt"]), ("grpo", ["--init", "a.pt"]),
+                              ("delta-ft", ["--init", "a.pt", "--data", "."])):
+            with self.subTest(mode=mode):
+                target = "train_online" if mode in ("exit", "grpo") else "train_" + mode.replace("-", "_")
+                argv = ["train_autostone.py", mode, "--out", ".", *options]
+                with patch.object(sys, "argv", argv), patch.object(trainer, target) as train:
+                    trainer.main()
+                args = train.call_args.args[0]
+                self.assertEqual((args.seed, args.batch_games), (42, 8) if mode == "delta-ft" else (17, 2))
+
+    def test_seed_firewall_precedes_worker_and_training(self):
+        with tempfile.TemporaryDirectory() as out:
+            train = ["exit", "--init", __file__, "--out", out]
+            run = ["--init", __file__, "--out", out, "--dotnet", __file__, "--worker", __file__]
+            for module, options in (
+                (trainer, [*train, "--first", "6999997", "--iterations", "1", "--start-iter", "2", "--rollout-seeds", "2"]),
+                (trainer, [*train, "--seed", "7000000"]),
+                (evaluator, ["--ckpt", __file__, "--out", out, "--first", "-1"]),
+                (campaign, [*run, "--first-eval-seed", "6999999"]),
+                (campaign, [*run, "--first-rollout-seed", "6998000"]),
+            ):
+                with self.subTest(options=options), patch.object(sys, "argv", [module.__file__, *options]):
+                    with contextlib.redirect_stderr(io.StringIO()) as stderr, self.assertRaises(SystemExit):
+                        module.main()
+                    self.assertIn("--allow-locked-test-seeds", stderr.getvalue())
+
+    def test_seed_boundaries_and_worker_opt_in(self):
+        evaluator.validate_dev_seed_range(6999999, 1)
+        for start, count in ((-1, 1), (6999999, 2), (7000000, 1)):
+            with self.assertRaisesRegex(ValueError, "7000000"):
+                evaluator.validate_dev_seed_range(start, count)
+        argv = ["train_autostone.py", "exit", "--out", ".", "--init", "a.pt", "--first", "7000000",
+                "--allow-locked-test-seeds", "--deck-schedule", "balanced"]
+        with patch.object(sys, "argv", argv), patch.object(trainer, "train_online") as train:
+            trainer.main()
+        command = trainer.worker_command(train.call_args.args[0], "autostone-rollout")
+        self.assertIn("allow_locked_test_seeds=1", command)
+        self.assertIn("deck_schedule=balanced", command)
+
+    def test_campaign_uses_dev_seeds_and_forwards_opt_in(self):
+        for extra, expected in (([], 6100000), (["--first-rollout-seed", "7000000", "--allow-locked-test-seeds",
+                                                "--deck-schedule", "balanced"], 7000000)):
+            with self.subTest(extra=extra), tempfile.TemporaryDirectory() as out:
+                argv = [campaign.__file__, "--init", __file__, "--out", out, "--dotnet", __file__, "--worker", __file__,
+                        "--rounds", "1", *extra]
+                with (patch.object(sys, "argv", argv), patch.object(campaign, "DEFAULT_CORPUS", Path(out) / "absent"),
+                      patch.object(campaign, "train_round", return_value=(Path(out) / "a.pt", {})) as train,
+                      patch.object(campaign, "write_report"), contextlib.redirect_stdout(io.StringIO())):
+                    campaign.main()
+                args, _, _, _, runtime = train.call_args.args
+                self.assertEqual(args.first_rollout_seed, expected)
+                self.assertEqual("--allow-locked-test-seeds" in runtime, bool(extra))
+                self.assertEqual("--deck-schedule" in runtime, bool(extra))
+
+    def test_offline_seed_firewall(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "rollout-mini.jsonl"
+            write_games(path, [dict(Seed=7000000, Winner=1, Seat=1, EotSamples=[{}])])
+            for read in (lambda: list(trainer.read_games([path])), lambda: trainer.index_value_games([path], 10),
+                         lambda: trainer.index_offline_games([(path.parent, None)]), lambda: evaluator.read_results(path)):
+                with self.assertRaisesRegex(ValueError, "7000000"):
+                    read()
+            self.assertEqual(next(trainer.read_games([path], allow_locked_test_seeds=True))["Seed"], 7000000)
+
+    def test_worker_defaults_and_combo_without_unistone(self):
+        with tempfile.TemporaryDirectory() as directory, patch.object(evaluator, "EXP", Path(directory)):
+            release = Path(directory) / "bin/Release/net10.0/Experiment.dll"
+            self.assertEqual(evaluator.default_worker("snap-v8-3"), release)
+            snapshot = Path(directory) / "bin/snap-v8-3/Experiment.dll"
+            snapshot.parent.mkdir(parents=True)
+            snapshot.touch()
+            self.assertEqual(evaluator.default_worker("snap-v8-3"), snapshot)
+            for mode in (["--probe", "--ckpt", "a.pt", "--unistone", "none"], ["--verify"]):
+                with (self.subTest(mode=mode), patch.object(sys, "argv", [combo.__file__, *mode]),
+                      patch.object(combo, "EXP", Path(directory)), patch.object(combo, "DEFAULT_WORKER", release),
+                      patch.object(trainer, "gpu_server", return_value=contextlib.nullcontext(1234)),
+                      patch.object(trainer, "run_worker", return_value={}) as worker,
+                      contextlib.redirect_stdout(io.StringIO())):
+                    combo.main()
+                    command = worker.call_args.args[0]
+                    self.assertEqual(command[1], str(release.resolve()))
+                    self.assertIn("unistone=none", command)
 
 
 class DeltaFineTuningTest(unittest.TestCase):

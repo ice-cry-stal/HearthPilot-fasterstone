@@ -426,6 +426,7 @@ internal static partial class TurnValueExperiment
         string input = SrbRenderPaths(options, outputRequired: false);
         var run = new AutoRun(options, seeds: 1);
         var roots = SrbRenderVerifyRoots(input, cases, maxCandidates);
+        foreach (var root in roots) ValidateDevSeedRange(root.Seed, 1, options);
         int startIdentical = 0, endChecked = 0, endIdentical = 0, errors = 0;
 
         if (roots.Count != cases)
