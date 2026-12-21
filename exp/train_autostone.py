@@ -1827,6 +1827,7 @@ def run_worker(command, timeout=3600):
 
 @contextmanager
 def gpu_server(args, ckpt0, ckpt1=None):
+    import os
     from autostone_gpu_server import control_rpc
 
     command = [sys.executable, "-u", str(EXP / "autostone_gpu_server.py"), "--port", str(args.port),
@@ -1861,8 +1862,31 @@ def gpu_server(args, ckpt0, ckpt1=None):
         command.append("--mask-eot-dead-features")
     if getattr(args, "eot_mask_version", None) is not None:
         command.extend(("--eot-mask-version", str(args.eot_mask_version)))
+    launch = {}
+    raw_native = os.environ.get("AUTOSTONE_NATIVE_SERVER", "").strip()
+    default_native = (EXP / "native_infer/target/release/autostone_server.exe").resolve()
+    if raw_native.lower() in ("0", "false", "off", "no", "python"):
+        native = None
+    elif raw_native and raw_native.lower() not in ("1", "true", "on", "yes", "auto"):
+        native = raw_native
+    elif str(args.device).startswith("cuda") and default_native.is_file():
+        native = str(default_native)
+    else:
+        native = None
+    if native:
+        command[:3] = [native]
+        env = os.environ.copy()
+        env.setdefault("PYTHON", sys.executable)
+        torch_lib = Path(env.get("TORCH_ROOT", Path(torch.__file__).parent)) / "lib"
+        cuda_bin = env.get("CUDA_BIN")
+        if not cuda_bin:
+            cu128_bin = Path(sys.prefix).parent / "hearthpilot_cu128_dev/Library/bin"
+            if cu128_bin.is_dir():
+                cuda_bin = str(cu128_bin)
+        env["PATH"] = os.pathsep.join(filter(None, (str(torch_lib), cuda_bin, env.get("PATH"))))
+        launch["env"] = env
     with subprocess.Popen(command, cwd=EXP, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                          text=True, encoding="utf-8", errors="replace") as process:
+                          text=True, encoding="utf-8", errors="replace", **launch) as process:
         messages = Queue()
 
         def read_output():

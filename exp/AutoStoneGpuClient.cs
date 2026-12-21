@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Buffers.Binary;
 using System.Collections.Frozen;
 using System.IO.MemoryMappedFiles;
@@ -270,14 +271,13 @@ internal static partial class TurnValueExperiment
             return request.Fits() ? shm.Value.Exchange(default, request) : null;
         }
 
-        // HPT1 transposes the exact, already masked slim cache keys into the
-        // mapped cell. No merged row buffer, alternate EOT rules or vocab pass.
+        // HPT1 transposes the already masked slim cache keys into a pooled
+        // column buffer for one write to the mapped cell.
         private sealed class TensorRequest(ReadOnlyMemory<ArraySegment<byte>> frames, int rows)
         {
             private const int Header = 24, SlimHeader = 18, Dense = AutoDenseDim * 4;
             private const int CardBytes = 8, TokenBytes = 6 + AutoTokAttrDim * 4 + AutoMaxComp * 5;
             private const int ActionBytes = 5 * 2 + 2 * 4 + 4 * 4;
-            private static readonly byte[] Padding = new byte[64 * AutoTokAttrDim * 4];
             private static readonly byte[] Ones = Enumerable.Repeat((byte)1, 64).ToArray();
             private readonly bool policy = frames.Span[0][4] == 13;
             private int cards, tokens, actions;
@@ -315,9 +315,21 @@ internal static partial class TurnValueExperiment
                 }
             }
 
-            internal void Write(SafeBuffer view, ulong start)
+            internal void Write(MemoryMappedViewAccessor view, long start)
             {
-                Span<byte> header = stackalloc byte[Header];
+                int bytes = Bytes;
+                var rented = ArrayPool<byte>.Shared.Rent(bytes);
+                try
+                {
+                    Transpose(rented);
+                    view.WriteArray(start, rented, 0, bytes);
+                }
+                finally { ArrayPool<byte>.Shared.Return(rented); }
+            }
+
+            private void Transpose(byte[] buffer)
+            {
+                var header = buffer.AsSpan(0, Header);
                 frames.Span[0].AsSpan(4, 14).CopyTo(header);
                 header[0] += 10; // 22 value, 23 policy
                 BinaryPrimitives.WriteUInt16LittleEndian(header[2..], (ushort)rows);
@@ -325,15 +337,14 @@ internal static partial class TurnValueExperiment
                 BinaryPrimitives.WriteUInt16LittleEndian(header[16..], (ushort)tokens);
                 BinaryPrimitives.WriteUInt16LittleEndian(header[18..], (ushort)actions);
                 "HPT1"u8.CopyTo(header[20..]);
-                view.WriteSpan<byte>(start, header);
 
                 int row = 0, column = 0;
-                Span<byte> lengths = stackalloc byte[4];
                 foreach (var frame in frames.Span)
                 {
                     ReadOnlySpan<byte> body = frame.AsSpan(SlimHeader);
                     while (!body.IsEmpty)
                     {
+                        var lengths = buffer.AsSpan(Header + row * 4, 4);
                         column = Header + 4 * rows;
                         Copy(ref body, 1, 1, 1); // dense_meta
                         Copy(ref body, 1, 1, Dense);
@@ -360,7 +371,6 @@ internal static partial class TurnValueExperiment
                             Copy(ref body, a, actions, 4 * 4);
                             Column(Ones.AsSpan(0, a), actions);
                         }
-                        view.WriteSpan<byte>(start + (ulong)(Header + row * 4), lengths);
                         row++;
                     }
                 }
@@ -381,10 +391,9 @@ internal static partial class TurnValueExperiment
 
                 void Column(ReadOnlySpan<byte> source, int stride)
                 {
-                    ulong offset = start + (ulong)(column + row * stride);
-                    if (!source.IsEmpty) view.WriteSpan(offset, source);
-                    int padding = stride - source.Length;
-                    if (padding > 0) view.WriteSpan<byte>(offset + (ulong)source.Length, Padding.AsSpan(0, padding));
+                    var destination = buffer.AsSpan(column + row * stride, stride);
+                    source.CopyTo(destination);
+                    destination[source.Length..].Clear();
                     column += rows * stride;
                 }
             }
@@ -403,8 +412,8 @@ internal static partial class TurnValueExperiment
             private readonly int capacity, slots;
             private readonly SemaphoreSlim cells;
             internal readonly bool Tensor;
-            private readonly object publish = new(), consume = new();
-            private long writing = 1, reading = 1;
+            private readonly object reserve = new(), publish = new(), consume = new();
+            private long writing = 1, published = 1, reading = 1;
             private volatile bool failed;
 
             public ShmChannel(AutoStoneGpuClient owner)
@@ -457,19 +466,30 @@ internal static partial class TurnValueExperiment
                 try
                 {
                     long seq, offset;
-                    lock (publish)
+                    lock (reserve)
                     {
                         if (failed) throw new IOException("AutoStone SHM channel closed.");
                         seq = writing++;
                         offset = ((seq - 1) % slots) * (Header + capacity);
                         if (view.ReadUInt32(offset) != 0) throw new InvalidDataException("Busy AutoStone SHM cell.");
-                        if (tensor == null) view.WriteArray(offset + Header, payload.Array, payload.Offset, bytes);
-                        else tensor.Write(view.SafeMemoryMappedViewHandle, (ulong)(view.PointerOffset + offset + Header));
-                        view.Write(offset + 4, seq);
-                        view.Write(offset + 12, bytes);
+                    }
+                    // Writers own disjoint cells. Only the magic word exposes a
+                    // request to the listener, which requires contiguous sequences.
+                    if (tensor == null) view.WriteArray(offset + Header, payload.Array, payload.Offset, bytes);
+                    else tensor.Write(view, offset + Header);
+                    view.Write(offset + 4, seq);
+                    view.Write(offset + 12, bytes);
+                    lock (publish)
+                    {
+                        while (!failed && published != seq)
+                            if (!Monitor.Wait(publish, TimeoutMs))
+                                throw new TimeoutException("AutoStone SHM request order timeout.");
+                        if (failed) throw new IOException("AutoStone SHM channel closed.");
                         Thread.MemoryBarrier();
                         view.Write(offset, RequestMagic);
                         request.Set();
+                        published++;
+                        Monitor.PulseAll(publish);
                     }
                     lock (consume)
                     {
@@ -482,7 +502,7 @@ internal static partial class TurnValueExperiment
                         {
                             if (Environment.TickCount64 >= deadline)
                                 throw new TimeoutException("AutoStone SHM response timeout.");
-                            if (!response.WaitOne(500) && lease.Client.Poll(0, SelectMode.SelectRead))
+                            if (!response.WaitOne(500) && (failed || lease.Client.Poll(0, SelectMode.SelectRead)))
                                 throw new EndOfStreamException("AutoStone SHM server disconnected.");
                         }
                         Thread.MemoryBarrier();
@@ -500,8 +520,12 @@ internal static partial class TurnValueExperiment
                 catch
                 {
                     failed = true;
-                    lease.Close();
-                    lock (consume) Monitor.PulseAll(consume);
+                    try { lease.Close(); }
+                    finally
+                    {
+                        lock (publish) Monitor.PulseAll(publish);
+                        lock (consume) Monitor.PulseAll(consume);
+                    }
                     throw;
                 }
                 finally { cells.Release(); }
