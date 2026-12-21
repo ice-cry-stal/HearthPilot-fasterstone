@@ -1896,6 +1896,35 @@ class MinionReadinessTests(unittest.TestCase):
         self.assert_readiness(34, 0, False)
         self.assertNotEqual(before_face_target, self.tracker.state_signature())
 
+    def test_granted_rush_with_live_minion_target_overrides_stale_exhaustion(self):
+        self.minion(176, "BE_850t", JUST_PLAYED=1, EXHAUSTED=1)
+        self.minion(18, "CATA_139", controller=2)
+        self.power("TAG_CHANGE Entity=176 tag=RUSH value=1",
+                   "TAG_CHANGE Entity=176 tag=ATTACKABLE_BY_RUSH value=1")
+        self.assert_readiness(176, 0, True)
+        self.options(52, (176, "NONE", (18,)))
+        self.assert_readiness(176, 0, False)
+        self.assertTrue(self.board_card(176)["rush"])
+        # Only the current options can override the tag. Do not change the entity itself.
+        self.options(53, (176, "REQ_NOT_EXHAUSTED_ACTIVATE", ()))
+        self.assert_readiness(176, 0, True)
+
+    def test_granted_rush_needs_a_valid_enemy_minion_and_unused_attack(self):
+        self.minion(18, "CATA_139", controller=2)
+        self.minion(33, "CS2_tk1")
+        self.minion(176, "BE_850t", JUST_PLAYED=1, RUSH=1, EXHAUSTED=1, ATTACKABLE_BY_RUSH=1)
+        for error, targets in (("NONE", ()), ("NONE", (21, 33)), ("REQ_ATTACKER_CAN_ATTACK", (18,))):
+            with self.subTest(error=error, targets=targets):
+                self.options(52, (176, error, targets))
+                self.assert_readiness(176, 0, True)
+        self.options(53, (176, "NONE", (18,)))
+        for tag, value in (("FROZEN", 1), ("CANT_ATTACK", 1), ("NUM_ATTACKS_THIS_TURN", 1),
+                           ("ACTIVATABLE_MINION", 1), ("DORMANT", 1), ("RUSH", 0)):
+            with self.subTest(tag=tag):
+                self.power(f"TAG_CHANGE Entity=176 tag={tag} value={value}")
+                self.assert_readiness(176, 0, True)
+                self.power(f"TAG_CHANGE Entity=176 tag={tag} value={1 - value}")
+
     def test_readiness_tag_changes_mark_state_dirty_and_invalidate_signature(self):
         self.minion(33, "CS2_tk1")
         self.assert_readiness(33, 1, False)
