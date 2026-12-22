@@ -1736,6 +1736,22 @@ class PowerLogTracker:
                 used.add(cid)
         return sorted(used)
 
+    def _has_live_rush_target(self, entity, entries, opponent):
+        # A minion can gain Rush after entering play with EXHAUSTED=1. Only
+        # trust a current, legal enemy minion target, never the Rush tag alone.
+        if (not self.is_our_main_turn() or entity.itag("FROZEN") or entity.itag("DORMANT")
+                or self._cant_attack(entity)):
+            return False
+        for error, targets in entries:
+            if error != "NONE":
+                continue
+            for target_id in targets:
+                target = self.entities.get(target_id)
+                if (target is not None and target.itag("CONTROLLER") == opponent
+                        and target.tag("ZONE") == "PLAY" and target.tag("CARDTYPE") == "MINION"):
+                    return True
+        return False
+
     def _build_board_dtos(self, pid):
         items = []
         opponent = 3 - self.local_player_id if self.local_player_id is not None else None
@@ -1769,6 +1785,9 @@ class PowerLogTracker:
                         exhausted = True
                     elif entries and all(err == "REQ_NOT_EXHAUSTED_ACTIVATE" for err, _ in entries):
                         exhausted = True
+                    elif (exhausted and not is_old_god and raw_attacks == 0 and num_turns_in_play == 0
+                          and e.itag("RUSH") == 1 and self._has_live_rush_target(e, entries, opponent)):
+                        exhausted = False
                     elif e.itag("RUSH") == 1 and not exhausted:
                         opp_pe = self.entities.get(self.players.get(3 - pid))
                         opp_hero_eid = opp_pe.itag("HERO_ENTITY") if opp_pe else 0
