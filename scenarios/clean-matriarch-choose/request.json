@@ -1,0 +1,1823 @@
+{
+  "type": "advise",
+  "deckName": "备阵战士",
+  "turn": 18,
+  "matchId": 13,
+  "ownCardsPlayedThisTurn": 3,
+  "ownPlayedCards": [
+    "CAP_105",
+    "CAP_106",
+    "CAP_107",
+    "CAP_107t",
+    "CATA_582",
+    "CATA_584",
+    "CORE_DRG_024",
+    "CORE_KAR_069",
+    "CORE_REV_990",
+    "CS3_025",
+    "FIR_939",
+    "GAME_005",
+    "JAIL_421",
+    "JAIL_448",
+    "TIME_034",
+    "TIME_714"
+  ],
+  "ownLastTurnPlayedCards": [
+    "CAP_105",
+    "JAIL_448"
+  ],
+  "opponentLastTurnOtherPlayedCards": [
+    "JAIL_454",
+    "TLC_241t",
+    "TLC_241t"
+  ],
+  "historyEvents": [
+    {
+      "turn": 0,
+      "turnStep": 0,
+      "eventType": 12,
+      "isOwn": true,
+      "sourceCardId": "JAIL_384",
+      "targetCardId": "",
+      "targetSide": 0,
+      "delta6": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "turn": 1,
+      "turnStep": 1,
+      "eventType": 1,
+      "isOwn": false,
+      "sourceCardId": "RLK_503",
+      "targetCardId": "",
+      "targetSide": 0,
+      "delta6": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.2,
+        0.0
+      ]
+    },
+    {
+      "turn": 1,
+      "turnStep": 2,
+      "eventType": 6,
+      "isOwn": false,
+      "sourceCardId": "",
+      "targetCardId": "",
+      "targetSide": 0,
+      "delta6": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "turn": 2,
+      "turnStep": 1,
+      "eventType": 1,
+      "isOwn": true,
+      "sourceCardId": "CAP_107",
+      "targetCardId": "",
+      "targetSide": 0,
+      "delta6": [
+        0.1,
+        0.0,
+        0.0,
+        0.2,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "turn": 2,
+      "turnStep": 2,
+      "eventType": 6,
+      "isOwn": true,
+      "sourceCardId": "",
+      "targetCardId": "",
+      "targetSide": 0,
+      "delta6": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "turn": 3,
+      "turnStep": 1,
+      "eventType": 4,
+      "isOwn": false,
+      "sourceCardId": "HERO_11bp",
+      "targetCardId": "",
+      "targetSide": 0,
+      "delta6": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.2,
+        0.0
+      ]
+    },
+    {
+      "turn": 3,
+      "turnStep": 2,
+      "eventType": 2,
+      "isOwn": false,
+      "sourceCardId": "HERO_11bpt",
+      "targetCardId": "CAP_107",
+      "targetSide": 3,
+      "delta6": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "turn": 3,
+      "turnStep": 3,
+      "eventType": 2,
+      "isOwn": false,
+      "sourceCardId": "RLK_503",
+      "targetCardId": "HERO_01",
+      "targetSide": 1,
+      "delta6": [
+        0.0,
+        -0.1,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "turn": 3,
+      "turnStep": 4,
+      "eventType": 6,
+      "isOwn": false,
+      "sourceCardId": "",
+      "targetCardId": "",
+      "targetSide": 0,
+      "delta6": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "turn": 4,
+      "turnStep": 1,
+      "eventType": 1,
+      "isOwn": true,
+      "sourceCardId": "CORE_REV_990",
+      "targetCardId": "",
+      "targetSide": 0,
+      "delta6": [
+        0.1,
+        0.0,
+        0.0,
+        0.2,
+        0.0,
+        -0.2
+      ]
+    },
+    {
+      "turn": 4,
+      "turnStep": 2,
+      "eventType": 1,
+      "isOwn": true,
+      "sourceCardId": "CAP_107t",
+      "targetCardId": "",
+      "targetSide": 0,
+      "delta6": [
+        0.1,
+        0.0,
+        0.0,
+        0.2,
+        0.0,
+        -0.2
+      ]
+    },
+    {
+      "turn": 4,
+      "turnStep": 3,
+      "eventType": 6,
+      "isOwn": true,
+      "sourceCardId": "",
+      "targetCardId": "",
+      "targetSide": 0,
+      "delta6": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "turn": 5,
+      "turnStep": 1,
+      "eventType": 1,
+      "isOwn": false,
+      "sourceCardId": "BE_298",
+      "targetCardId": "",
+      "targetSide": 0,
+      "delta6": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.2,
+        0.0
+      ]
+    },
+    {
+      "turn": 5,
+      "turnStep": 2,
+      "eventType": 2,
+      "isOwn": false,
+      "sourceCardId": "RLK_503",
+      "targetCardId": "CAP_107t",
+      "targetSide": 3,
+      "delta6": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "turn": 5,
+      "turnStep": 3,
+      "eventType": 6,
+      "isOwn": false,
+      "sourceCardId": "",
+      "targetCardId": "",
+      "targetSide": 0,
+      "delta6": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "turn": 6,
+      "turnStep": 1,
+      "eventType": 9,
+      "isOwn": true,
+      "sourceCardId": "CORE_REV_990",
+      "targetCardId": "RLK_503",
+      "targetSide": 4,
+      "delta6": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "turn": 6,
+      "turnStep": 2,
+      "eventType": 1,
+      "isOwn": true,
+      "sourceCardId": "CAP_105",
+      "targetCardId": "",
+      "targetSide": 0,
+      "delta6": [
+        0.2,
+        0.0,
+        0.0,
+        0.4,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "turn": 6,
+      "turnStep": 3,
+      "eventType": 1,
+      "isOwn": true,
+      "sourceCardId": "GAME_005",
+      "targetCardId": "",
+      "targetSide": 0,
+      "delta6": [
+        -0.1,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        -0.2
+      ]
+    },
+    {
+      "turn": 6,
+      "turnStep": 4,
+      "eventType": 1,
+      "isOwn": true,
+      "sourceCardId": "FIR_939",
+      "targetCardId": "BE_298",
+      "targetSide": 4,
+      "delta6": [
+        0.2,
+        0.0,
+        0.0,
+        0.0,
+        -0.2,
+        0.0
+      ]
+    },
+    {
+      "turn": 6,
+      "turnStep": 5,
+      "eventType": 6,
+      "isOwn": true,
+      "sourceCardId": "",
+      "targetCardId": "",
+      "targetSide": 0,
+      "delta6": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "turn": 7,
+      "turnStep": 1,
+      "eventType": 1,
+      "isOwn": false,
+      "sourceCardId": "BE_285",
+      "targetCardId": "",
+      "targetSide": 0,
+      "delta6": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.2,
+        0.0
+      ]
+    },
+    {
+      "turn": 7,
+      "turnStep": 2,
+      "eventType": 4,
+      "isOwn": false,
+      "sourceCardId": "HERO_11bp",
+      "targetCardId": "",
+      "targetSide": 0,
+      "delta6": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.2,
+        0.0
+      ]
+    },
+    {
+      "turn": 7,
+      "turnStep": 3,
+      "eventType": 2,
+      "isOwn": false,
+      "sourceCardId": "HERO_11bpt",
+      "targetCardId": "CAP_107t",
+      "targetSide": 3,
+      "delta6": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "turn": 7,
+      "turnStep": 4,
+      "eventType": 6,
+      "isOwn": false,
+      "sourceCardId": "",
+      "targetCardId": "",
+      "targetSide": 0,
+      "delta6": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "turn": 8,
+      "turnStep": 1,
+      "eventType": 1,
+      "isOwn": true,
+      "sourceCardId": "JAIL_421",
+      "targetCardId": "",
+      "targetSide": 0,
+      "delta6": [
+        0.4,
+        0.0,
+        0.0,
+        0.2,
+        0.0,
+        -0.2
+      ]
+    },
+    {
+      "turn": 8,
+      "turnStep": 2,
+      "eventType": 2,
+      "isOwn": true,
+      "sourceCardId": "JAIL_421",
+      "targetCardId": "HERO_11",
+      "targetSide": 2,
+      "delta6": [
+        0.0,
+        0.0,
+        -0.3,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "turn": 8,
+      "turnStep": 3,
+      "eventType": 2,
+      "isOwn": true,
+      "sourceCardId": "CAP_107t",
+      "targetCardId": "HERO_11",
+      "targetSide": 2,
+      "delta6": [
+        0.0,
+        0.0,
+        -0.1,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "turn": 8,
+      "turnStep": 4,
+      "eventType": 6,
+      "isOwn": true,
+      "sourceCardId": "",
+      "targetCardId": "",
+      "targetSide": 0,
+      "delta6": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "turn": 9,
+      "turnStep": 1,
+      "eventType": 2,
+      "isOwn": false,
+      "sourceCardId": "BE_285",
+      "targetCardId": "JAIL_421",
+      "targetSide": 3,
+      "delta6": [
+        0.0,
+        0.0,
+        0.3,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "turn": 9,
+      "turnStep": 2,
+      "eventType": 1,
+      "isOwn": false,
+      "sourceCardId": "RLK_708",
+      "targetCardId": "",
+      "targetSide": 0,
+      "delta6": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.2,
+        0.0
+      ]
+    },
+    {
+      "turn": 9,
+      "turnStep": 3,
+      "eventType": 4,
+      "isOwn": false,
+      "sourceCardId": "HERO_11bp",
+      "targetCardId": "",
+      "targetSide": 0,
+      "delta6": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.2,
+        0.0
+      ]
+    },
+    {
+      "turn": 9,
+      "turnStep": 4,
+      "eventType": 2,
+      "isOwn": false,
+      "sourceCardId": "HERO_11bpt",
+      "targetCardId": "CAP_107t",
+      "targetSide": 3,
+      "delta6": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "turn": 9,
+      "turnStep": 5,
+      "eventType": 6,
+      "isOwn": false,
+      "sourceCardId": "",
+      "targetCardId": "",
+      "targetSide": 0,
+      "delta6": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "turn": 10,
+      "turnStep": 1,
+      "eventType": 9,
+      "isOwn": true,
+      "sourceCardId": "CORE_REV_990",
+      "targetCardId": "BE_285",
+      "targetSide": 4,
+      "delta6": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        -0.2,
+        0.0
+      ]
+    },
+    {
+      "turn": 10,
+      "turnStep": 2,
+      "eventType": 1,
+      "isOwn": true,
+      "sourceCardId": "CAP_106",
+      "targetCardId": "",
+      "targetSide": 0,
+      "delta6": [
+        0.5,
+        0.0,
+        0.0,
+        0.6,
+        0.0,
+        -0.2
+      ]
+    },
+    {
+      "turn": 10,
+      "turnStep": 3,
+      "eventType": 6,
+      "isOwn": true,
+      "sourceCardId": "",
+      "targetCardId": "",
+      "targetSide": 0,
+      "delta6": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "turn": 11,
+      "turnStep": 1,
+      "eventType": 2,
+      "isOwn": false,
+      "sourceCardId": "RLK_708",
+      "targetCardId": "CAP_106",
+      "targetSide": 3,
+      "delta6": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "turn": 11,
+      "turnStep": 2,
+      "eventType": 1,
+      "isOwn": false,
+      "sourceCardId": "BE_283",
+      "targetCardId": "",
+      "targetSide": 0,
+      "delta6": [
+        0.0,
+        0.0,
+        0.0,
+        -0.6,
+        0.2,
+        0.0
+      ]
+    },
+    {
+      "turn": 11,
+      "turnStep": 3,
+      "eventType": 4,
+      "isOwn": false,
+      "sourceCardId": "HERO_11bp",
+      "targetCardId": "",
+      "targetSide": 0,
+      "delta6": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.2,
+        0.0
+      ]
+    },
+    {
+      "turn": 11,
+      "turnStep": 4,
+      "eventType": 2,
+      "isOwn": false,
+      "sourceCardId": "HERO_11bpt",
+      "targetCardId": "HERO_01",
+      "targetSide": 1,
+      "delta6": [
+        0.0,
+        -0.1,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "turn": 11,
+      "turnStep": 5,
+      "eventType": 6,
+      "isOwn": false,
+      "sourceCardId": "",
+      "targetCardId": "",
+      "targetSide": 0,
+      "delta6": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "turn": 12,
+      "turnStep": 1,
+      "eventType": 1,
+      "isOwn": true,
+      "sourceCardId": "TIME_714",
+      "targetCardId": "",
+      "targetSide": 0,
+      "delta6": [
+        0.6,
+        0.0,
+        0.0,
+        0.2,
+        -0.2,
+        -0.2
+      ]
+    },
+    {
+      "turn": 12,
+      "turnStep": 2,
+      "eventType": 6,
+      "isOwn": true,
+      "sourceCardId": "",
+      "targetCardId": "",
+      "targetSide": 0,
+      "delta6": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "turn": 13,
+      "turnStep": 1,
+      "eventType": 1,
+      "isOwn": false,
+      "sourceCardId": "TLC_436",
+      "targetCardId": "",
+      "targetSide": 0,
+      "delta6": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.2,
+        0.0
+      ]
+    },
+    {
+      "turn": 13,
+      "turnStep": 2,
+      "eventType": 2,
+      "isOwn": false,
+      "sourceCardId": "TLC_436",
+      "targetCardId": "TIME_714",
+      "targetSide": 3,
+      "delta6": [
+        0.0,
+        0.0,
+        0.4,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "turn": 13,
+      "turnStep": 3,
+      "eventType": 1,
+      "isOwn": false,
+      "sourceCardId": "CATA_156",
+      "targetCardId": "",
+      "targetSide": 0,
+      "delta6": [
+        0.0,
+        0.0,
+        0.0,
+        -0.2,
+        0.2,
+        0.0
+      ]
+    },
+    {
+      "turn": 13,
+      "turnStep": 4,
+      "eventType": 1,
+      "isOwn": false,
+      "sourceCardId": "CATA_565",
+      "targetCardId": "",
+      "targetSide": 0,
+      "delta6": [
+        0.0,
+        0.0,
+        -0.2,
+        0.0,
+        0.4,
+        0.0
+      ]
+    },
+    {
+      "turn": 13,
+      "turnStep": 5,
+      "eventType": 1,
+      "isOwn": false,
+      "sourceCardId": "CATA_725",
+      "targetCardId": "",
+      "targetSide": 0,
+      "delta6": [
+        0.0,
+        0.0,
+        -0.2,
+        0.0,
+        0.4,
+        0.0
+      ]
+    },
+    {
+      "turn": 13,
+      "turnStep": 6,
+      "eventType": 1,
+      "isOwn": false,
+      "sourceCardId": "TLC_241",
+      "targetCardId": "",
+      "targetSide": 0,
+      "delta6": [
+        0.0,
+        0.0,
+        -0.4,
+        0.0,
+        0.2,
+        0.0
+      ]
+    },
+    {
+      "turn": 13,
+      "turnStep": 7,
+      "eventType": 6,
+      "isOwn": false,
+      "sourceCardId": "",
+      "targetCardId": "",
+      "targetSide": 0,
+      "delta6": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "turn": 14,
+      "turnStep": 1,
+      "eventType": 1,
+      "isOwn": true,
+      "sourceCardId": "CATA_584",
+      "targetCardId": "",
+      "targetSide": 0,
+      "delta6": [
+        0.3,
+        0.0,
+        0.0,
+        0.2,
+        0.0,
+        -0.2
+      ]
+    },
+    {
+      "turn": 14,
+      "turnStep": 2,
+      "eventType": 1,
+      "isOwn": true,
+      "sourceCardId": "CATA_582",
+      "targetCardId": "",
+      "targetSide": 0,
+      "delta6": [
+        0.2,
+        0.0,
+        0.3,
+        0.0,
+        -0.6,
+        -0.2
+      ]
+    },
+    {
+      "turn": 14,
+      "turnStep": 3,
+      "eventType": 9,
+      "isOwn": true,
+      "sourceCardId": "CORE_REV_990",
+      "targetCardId": "CATA_565",
+      "targetSide": 4,
+      "delta6": [
+        0.0,
+        0.0,
+        0.0,
+        -0.2,
+        -0.2,
+        0.0
+      ]
+    },
+    {
+      "turn": 14,
+      "turnStep": 4,
+      "eventType": 3,
+      "isOwn": true,
+      "sourceCardId": "HERO_01",
+      "targetCardId": "TLC_241",
+      "targetSide": 4,
+      "delta6": [
+        0.0,
+        -0.2,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "turn": 14,
+      "turnStep": 5,
+      "eventType": 9,
+      "isOwn": true,
+      "sourceCardId": "CATA_584",
+      "targetCardId": "",
+      "targetSide": 0,
+      "delta6": [
+        0.0,
+        0.0,
+        -0.4,
+        0.0,
+        -0.2,
+        0.0
+      ]
+    },
+    {
+      "turn": 14,
+      "turnStep": 6,
+      "eventType": 1,
+      "isOwn": true,
+      "sourceCardId": "CORE_DRG_024",
+      "targetCardId": "",
+      "targetSide": 0,
+      "delta6": [
+        0.1,
+        0.0,
+        0.0,
+        0.2,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "turn": 14,
+      "turnStep": 7,
+      "eventType": 1,
+      "isOwn": true,
+      "sourceCardId": "CORE_KAR_069",
+      "targetCardId": "",
+      "targetSide": 0,
+      "delta6": [
+        0.1,
+        0.0,
+        0.0,
+        0.2,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "turn": 14,
+      "turnStep": 8,
+      "eventType": 6,
+      "isOwn": true,
+      "sourceCardId": "",
+      "targetCardId": "",
+      "targetSide": 0,
+      "delta6": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "turn": 15,
+      "turnStep": 1,
+      "eventType": 1,
+      "isOwn": false,
+      "sourceCardId": "TLC_241t",
+      "targetCardId": "TLC_241",
+      "targetSide": 4,
+      "delta6": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "turn": 15,
+      "turnStep": 2,
+      "eventType": 1,
+      "isOwn": false,
+      "sourceCardId": "EDR_814",
+      "targetCardId": "CORE_DRG_024",
+      "targetSide": 3,
+      "delta6": [
+        0.0,
+        0.0,
+        0.0,
+        -0.2,
+        0.2,
+        0.0
+      ]
+    },
+    {
+      "turn": 15,
+      "turnStep": 3,
+      "eventType": 1,
+      "isOwn": false,
+      "sourceCardId": "TLC_241t",
+      "targetCardId": "EDR_810t",
+      "targetSide": 4,
+      "delta6": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "turn": 15,
+      "turnStep": 4,
+      "eventType": 1,
+      "isOwn": false,
+      "sourceCardId": "TLC_241t",
+      "targetCardId": "TLC_241",
+      "targetSide": 4,
+      "delta6": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "turn": 15,
+      "turnStep": 5,
+      "eventType": 6,
+      "isOwn": false,
+      "sourceCardId": "",
+      "targetCardId": "",
+      "targetSide": 0,
+      "delta6": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "turn": 16,
+      "turnStep": 1,
+      "eventType": 1,
+      "isOwn": true,
+      "sourceCardId": "CAP_105",
+      "targetCardId": "",
+      "targetSide": 0,
+      "delta6": [
+        0.2,
+        0.0,
+        0.0,
+        0.4,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "turn": 16,
+      "turnStep": 2,
+      "eventType": 2,
+      "isOwn": true,
+      "sourceCardId": "CORE_KAR_069",
+      "targetCardId": "HERO_11",
+      "targetSide": 2,
+      "delta6": [
+        0.0,
+        0.0,
+        -0.1,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "turn": 16,
+      "turnStep": 3,
+      "eventType": 1,
+      "isOwn": true,
+      "sourceCardId": "JAIL_448",
+      "targetCardId": "",
+      "targetSide": 0,
+      "delta6": [
+        0.6,
+        0.0,
+        0.0,
+        0.2,
+        0.0,
+        -0.2
+      ]
+    },
+    {
+      "turn": 16,
+      "turnStep": 4,
+      "eventType": 6,
+      "isOwn": true,
+      "sourceCardId": "",
+      "targetCardId": "",
+      "targetSide": 0,
+      "delta6": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "turn": 17,
+      "turnStep": 1,
+      "eventType": 1,
+      "isOwn": false,
+      "sourceCardId": "JAIL_454",
+      "targetCardId": "JAIL_448",
+      "targetSide": 3,
+      "delta6": [
+        0.0,
+        0.0,
+        0.6,
+        -0.2,
+        0.4,
+        0.6
+      ]
+    },
+    {
+      "turn": 17,
+      "turnStep": 2,
+      "eventType": 1,
+      "isOwn": false,
+      "sourceCardId": "TLC_241t",
+      "targetCardId": "TLC_241",
+      "targetSide": 4,
+      "delta6": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "turn": 17,
+      "turnStep": 3,
+      "eventType": 2,
+      "isOwn": false,
+      "sourceCardId": "EDR_810t",
+      "targetCardId": "CAP_107t",
+      "targetSide": 3,
+      "delta6": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "turn": 17,
+      "turnStep": 4,
+      "eventType": 1,
+      "isOwn": false,
+      "sourceCardId": "TLC_241t",
+      "targetCardId": "EDR_810t",
+      "targetSide": 4,
+      "delta6": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "turn": 17,
+      "turnStep": 5,
+      "eventType": 2,
+      "isOwn": false,
+      "sourceCardId": "TLC_241",
+      "targetCardId": "HERO_01",
+      "targetSide": 1,
+      "delta6": [
+        0.0,
+        -0.8,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "turn": 17,
+      "turnStep": 6,
+      "eventType": 6,
+      "isOwn": false,
+      "sourceCardId": "",
+      "targetCardId": "",
+      "targetSide": 0,
+      "delta6": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "turn": 18,
+      "turnStep": 1,
+      "eventType": 1,
+      "isOwn": true,
+      "sourceCardId": "CATA_582",
+      "targetCardId": "",
+      "targetSide": 0,
+      "delta6": [
+        0.2,
+        0.0,
+        0.0,
+        -0.2,
+        -0.4,
+        -0.2
+      ]
+    },
+    {
+      "turn": 18,
+      "turnStep": 2,
+      "eventType": 1,
+      "isOwn": true,
+      "sourceCardId": "CS3_025",
+      "targetCardId": "",
+      "targetSide": 0,
+      "delta6": [
+        0.1,
+        0.0,
+        0.0,
+        0.2,
+        0.0,
+        -0.2
+      ]
+    },
+    {
+      "turn": 18,
+      "turnStep": 3,
+      "eventType": 2,
+      "isOwn": true,
+      "sourceCardId": "CS3_025",
+      "targetCardId": "TLC_241",
+      "targetSide": 4,
+      "delta6": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "turn": 18,
+      "turnStep": 4,
+      "eventType": 1,
+      "isOwn": true,
+      "sourceCardId": "TIME_034",
+      "targetCardId": "",
+      "targetSide": 0,
+      "delta6": [
+        0.4,
+        0.0,
+        0.0,
+        0.2,
+        0.0,
+        -0.2
+      ]
+    }
+  ],
+  "pendingChoice": false,
+  "weWentFirst": false,
+  "ownGainedArmorThisTurn": false,
+  "ownSeteshTurns": 0,
+  "ownHero": {
+    "entityId": 70,
+    "class": "WARRIOR",
+    "cardId": "HERO_01",
+    "baseHealth": 30,
+    "damage": 12,
+    "armor": 0,
+    "attack": 6,
+    "frozen": false,
+    "cantAttack": false,
+    "immune": false,
+    "windfury": false,
+    "exhausted": false,
+    "attacksThisTurn": 0,
+    "baseMana": 9,
+    "usedMana": 7,
+    "tempMana": 0,
+    "maxMana": 10,
+    "overloadOwed": 0,
+    "overloadLocked": 0,
+    "fatigue": 0,
+    "corpses": 15,
+    "spellsPlayedThisGame": 6,
+    "heroPowerId": "HERO_01bp",
+    "heroPowerEntityId": 71,
+    "heroPowerCost": 2,
+    "heroPowerExhausted": false,
+    "weapon": {
+      "entityId": 207,
+      "cardId": "CATA_467",
+      "attack": 3,
+      "durability": 3,
+      "damage": 0,
+      "storedSpellCardId": ""
+    }
+  },
+  "enemyHero": {
+    "entityId": 68,
+    "class": "DEATHKNIGHT",
+    "cardId": "HERO_11",
+    "baseHealth": 32,
+    "damage": 7,
+    "armor": 0,
+    "attack": 0,
+    "frozen": false,
+    "cantAttack": false,
+    "immune": false,
+    "windfury": false,
+    "exhausted": false,
+    "attacksThisTurn": 0,
+    "baseMana": 9,
+    "usedMana": 9,
+    "tempMana": 0,
+    "maxMana": 10,
+    "overloadOwed": 0,
+    "overloadLocked": 0,
+    "fatigue": 0,
+    "corpses": 20,
+    "spellsPlayedThisGame": 8,
+    "heroPowerId": "HERO_11bp",
+    "heroPowerEntityId": 69,
+    "heroPowerCost": 2,
+    "heroPowerExhausted": false,
+    "weapon": {
+      "entityId": 208,
+      "cardId": "JAIL_458",
+      "attack": 2,
+      "durability": 3,
+      "damage": 0,
+      "storedSpellCardId": ""
+    }
+  },
+  "ownHand": [
+    {
+      "entityId": 46,
+      "cardId": "CAP_102",
+      "cardType": "SPELL",
+      "zonePosition": 1,
+      "cost": 4,
+      "attack": 0,
+      "health": 0,
+      "modularPart1": 0,
+      "modularPart2": 0,
+      "scriptData1": 0,
+      "scriptData2": 0,
+      "poweredUp": false,
+      "darkGiftCardId": "",
+      "storedSpellCardId": "",
+      "cantPlay": false,
+      "lockEnchantment": "",
+      "prepare": false,
+      "preparing": false,
+      "prepared": false,
+      "tradeable": false,
+      "taunt": false,
+      "divineShield": false,
+      "rush": false,
+      "charge": false,
+      "lifesteal": false,
+      "reborn": false,
+      "windfury": false,
+      "stealth": false,
+      "poisonous": false,
+      "elusive": false
+    },
+    {
+      "entityId": 169,
+      "cardId": "BE_734",
+      "cardType": "MINION",
+      "zonePosition": 2,
+      "cost": 4,
+      "attack": 4,
+      "health": 3,
+      "modularPart1": 0,
+      "modularPart2": 0,
+      "scriptData1": 0,
+      "scriptData2": 0,
+      "poweredUp": false,
+      "darkGiftCardId": "",
+      "storedSpellCardId": "",
+      "cantPlay": false,
+      "lockEnchantment": "",
+      "prepare": false,
+      "preparing": false,
+      "prepared": false,
+      "tradeable": false,
+      "taunt": false,
+      "divineShield": false,
+      "rush": false,
+      "charge": false,
+      "lifesteal": false,
+      "reborn": false,
+      "windfury": false,
+      "stealth": false,
+      "poisonous": false,
+      "elusive": false
+    },
+    {
+      "entityId": 183,
+      "cardId": "BE_036",
+      "cardType": "MINION",
+      "zonePosition": 3,
+      "cost": 1,
+      "attack": 2,
+      "health": 2,
+      "modularPart1": 0,
+      "modularPart2": 0,
+      "scriptData1": 0,
+      "scriptData2": 0,
+      "poweredUp": false,
+      "darkGiftCardId": "",
+      "storedSpellCardId": "",
+      "cantPlay": false,
+      "lockEnchantment": "",
+      "prepare": false,
+      "preparing": false,
+      "prepared": false,
+      "tradeable": false,
+      "taunt": false,
+      "divineShield": false,
+      "rush": false,
+      "charge": false,
+      "lifesteal": false,
+      "reborn": false,
+      "windfury": false,
+      "stealth": false,
+      "poisonous": false,
+      "elusive": false
+    },
+    {
+      "entityId": 186,
+      "cardId": "CORE_AT_123",
+      "cardType": "MINION",
+      "zonePosition": 4,
+      "cost": 1,
+      "attack": 2,
+      "health": 2,
+      "modularPart1": 0,
+      "modularPart2": 0,
+      "scriptData1": 0,
+      "scriptData2": 0,
+      "poweredUp": false,
+      "darkGiftCardId": "",
+      "storedSpellCardId": "",
+      "cantPlay": false,
+      "lockEnchantment": "",
+      "prepare": false,
+      "preparing": false,
+      "prepared": false,
+      "tradeable": false,
+      "taunt": true,
+      "divineShield": false,
+      "rush": false,
+      "charge": false,
+      "lifesteal": false,
+      "reborn": false,
+      "windfury": false,
+      "stealth": false,
+      "poisonous": false,
+      "elusive": false
+    },
+    {
+      "entityId": 56,
+      "cardId": "CATA_584",
+      "cardType": "LOCATION",
+      "zonePosition": 5,
+      "cost": 3,
+      "attack": 0,
+      "health": 3,
+      "modularPart1": 0,
+      "modularPart2": 0,
+      "scriptData1": 0,
+      "scriptData2": 0,
+      "poweredUp": false,
+      "darkGiftCardId": "",
+      "storedSpellCardId": "",
+      "cantPlay": false,
+      "lockEnchantment": "",
+      "prepare": false,
+      "preparing": false,
+      "prepared": false,
+      "tradeable": false,
+      "taunt": false,
+      "divineShield": false,
+      "rush": false,
+      "charge": false,
+      "lifesteal": false,
+      "reborn": false,
+      "windfury": false,
+      "stealth": false,
+      "poisonous": false,
+      "elusive": false
+    }
+  ],
+  "ownBoard": [
+    {
+      "entityId": 59,
+      "zonePosition": 1,
+      "cardId": "CATA_584",
+      "cost": 3,
+      "attack": 0,
+      "health": 3,
+      "damage": 1,
+      "taunt": false,
+      "divineShield": false,
+      "frozen": false,
+      "cantAttack": false,
+      "exhausted": false,
+      "attacksThisTurn": 0,
+      "numTurnsInPlay": 4,
+      "playedByOpponentLastTurn": false,
+      "stealth": false,
+      "immune": false,
+      "elusive": false,
+      "silenced": false,
+      "dormant": 0,
+      "dormantTurns": 0,
+      "reborn": false,
+      "rush": false,
+      "charge": false,
+      "windfury": false,
+      "spellPower": 0,
+      "lifesteal": false,
+      "poisonous": false,
+      "isLocation": true,
+      "cooldown": 0,
+      "modularPart1": 0,
+      "modularPart2": 0,
+      "scriptData1": 0,
+      "scriptData2": 0
+    },
+    {
+      "entityId": 62,
+      "zonePosition": 2,
+      "cardId": "TIME_034",
+      "cost": 4,
+      "attack": 4,
+      "health": 4,
+      "damage": 0,
+      "taunt": false,
+      "divineShield": false,
+      "frozen": false,
+      "cantAttack": false,
+      "exhausted": true,
+      "attacksThisTurn": 0,
+      "numTurnsInPlay": 0,
+      "playedByOpponentLastTurn": false,
+      "stealth": false,
+      "immune": false,
+      "elusive": false,
+      "silenced": false,
+      "dormant": 0,
+      "dormantTurns": 0,
+      "reborn": false,
+      "rush": false,
+      "charge": false,
+      "windfury": false,
+      "spellPower": 0,
+      "lifesteal": false,
+      "poisonous": false,
+      "isLocation": false,
+      "cooldown": 0,
+      "modularPart1": 0,
+      "modularPart2": 0,
+      "scriptData1": 0,
+      "scriptData2": 0,
+      "enchantments": [
+        "CS3_025e"
+      ]
+    }
+  ],
+  "enemyBoard": [
+    {
+      "entityId": 139,
+      "zonePosition": 1,
+      "cardId": "TLC_241",
+      "cost": 4,
+      "attack": 8,
+      "health": 13,
+      "damage": 7,
+      "taunt": false,
+      "divineShield": false,
+      "frozen": false,
+      "cantAttack": false,
+      "exhausted": true,
+      "attacksThisTurn": 0,
+      "numTurnsInPlay": 5,
+      "playedByOpponentLastTurn": false,
+      "stealth": false,
+      "immune": false,
+      "elusive": false,
+      "silenced": false,
+      "dormant": 0,
+      "dormantTurns": 0,
+      "reborn": false,
+      "rush": false,
+      "charge": false,
+      "windfury": false,
+      "spellPower": 0,
+      "lifesteal": false,
+      "poisonous": false,
+      "isLocation": false,
+      "cooldown": 0,
+      "modularPart1": 0,
+      "modularPart2": 0,
+      "scriptData1": 194,
+      "scriptData2": 0,
+      "enchantments": [
+        "TLC_241e",
+        "TLC_241e",
+        "TLC_241e"
+      ]
+    },
+    {
+      "entityId": 157,
+      "zonePosition": 2,
+      "cardId": "EDR_810t",
+      "cost": 1,
+      "attack": 4,
+      "health": 6,
+      "damage": 0,
+      "taunt": false,
+      "divineShield": false,
+      "frozen": false,
+      "cantAttack": false,
+      "exhausted": true,
+      "attacksThisTurn": 0,
+      "numTurnsInPlay": 3,
+      "playedByOpponentLastTurn": false,
+      "stealth": false,
+      "immune": false,
+      "elusive": false,
+      "silenced": false,
+      "dormant": 0,
+      "dormantTurns": 0,
+      "reborn": false,
+      "rush": false,
+      "charge": false,
+      "windfury": false,
+      "spellPower": 0,
+      "lifesteal": false,
+      "poisonous": false,
+      "isLocation": false,
+      "cooldown": 0,
+      "modularPart1": 0,
+      "modularPart2": 0,
+      "scriptData1": 1,
+      "scriptData2": 0,
+      "enchantments": [
+        "TLC_241e",
+        "TLC_241e"
+      ]
+    }
+  ],
+  "ownSecrets": [],
+  "enemyQuests": [],
+  "enemySecretCount": 0,
+  "ownDeckRemaining": [],
+  "ownActiveEnchantments": [],
+  "enemyHandCount": 7,
+  "enemyDeckCount": 16,
+  "oppPlayed": [
+    "BE_283",
+    "BE_285",
+    "BE_298",
+    "CATA_156",
+    "EDR_814",
+    "RLK_503",
+    "RLK_708",
+    "TLC_436"
+  ],
+  "ownCthunUsedAbilities": [],
+  "ownCthunDiscount": 0,
+  "ownHeraldProgress": 0,
+  "ownHeraldProfile": 0,
+  "ownImbue": 0,
+  "ownCorpsesSpent": 0,
+  "ownHeroPortal": 0,
+  "ownSpellSchools": [
+    2
+  ],
+  "ownDrSummons": 1,
+  "ownDeadMinions": [
+    "CAP_106",
+    "CAP_107",
+    "CAP_107t",
+    "CAP_107t",
+    "CAP_107t",
+    "CAP_107t",
+    "CAP_107t",
+    "CAP_107t",
+    "CAP_107t",
+    "CORE_DRG_024",
+    "CORE_KAR_069",
+    "CS3_025",
+    "JAIL_421",
+    "JAIL_448",
+    "TIME_714"
+  ],
+  "enemyCthunUsedAbilities": [],
+  "enemyCthunDiscount": 0,
+  "enemyHeraldProgress": 0,
+  "enemyHeraldProfile": 0,
+  "enemyImbue": 0,
+  "enemyCorpsesSpent": 9,
+  "enemyHeroPortal": 0,
+  "enemySpellSchools": [
+    5,
+    6
+  ],
+  "enemyDrSummons": 2,
+  "enemyDeadMinions": [
+    "BE_283",
+    "BE_285",
+    "BE_298",
+    "CATA_565",
+    "CATA_725",
+    "CATA_780t",
+    "CATA_780t",
+    "CATA_780t",
+    "HERO_11bpt",
+    "HERO_11bpt",
+    "HERO_11bpt",
+    "HERO_11bpt",
+    "JAIL_454t",
+    "JAIL_454t",
+    "JAIL_454t",
+    "JAIL_454t",
+    "RLK_503",
+    "RLK_708",
+    "TLC_436"
+  ],
+  "isOwnTurn": true,
+  "deckCode": "AAECAQcEt60H69YHstgHq+AHDa+gBOPmBqWFB+iHB5XCB5vCB5zCB6bgB6fgB6jgB6ngB/DgB/vgBwAA"
+}

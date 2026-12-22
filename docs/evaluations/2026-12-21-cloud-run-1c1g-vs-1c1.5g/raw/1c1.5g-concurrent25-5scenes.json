@@ -1,0 +1,379 @@
+{
+  "warmup": {
+    "http": 200,
+    "wall": 3.87,
+    "at": 1797848345.765,
+    "elapsedMs": 2785,
+    "ok": true,
+    "winProb": 0.085,
+    "body": {
+      "ok": true,
+      "winProb": 0.08488731794109852
+    }
+  },
+  "results": [
+    {
+      "http": 200,
+      "wall": 71.979,
+      "at": 1797848349.653,
+      "elapsedMs": 3643,
+      "ok": true,
+      "winProb": 0.135,
+      "scene": "recon_52_20",
+      "histMs": 3895,
+      "attempt": 1,
+      "body": {
+        "ok": true,
+        "winProb": 0.13488388250535832
+      }
+    },
+    {
+      "http": 200,
+      "wall": 52.377,
+      "at": 1797848349.653,
+      "elapsedMs": 3592,
+      "ok": true,
+      "winProb": 0.135,
+      "scene": "recon_52_20",
+      "histMs": 3895,
+      "attempt": 2,
+      "body": {
+        "ok": true,
+        "winProb": 0.13488388250535832
+      }
+    },
+    {
+      "http": 200,
+      "wall": 56.015,
+      "at": 1797848349.653,
+      "elapsedMs": 3621,
+      "ok": true,
+      "winProb": 0.135,
+      "scene": "recon_52_20",
+      "histMs": 3895,
+      "attempt": 3,
+      "body": {
+        "ok": true,
+        "winProb": 0.13488388250535832
+      }
+    },
+    {
+      "http": 200,
+      "wall": 3.58,
+      "at": 1797848349.655,
+      "elapsedMs": 3365,
+      "ok": true,
+      "winProb": 0.135,
+      "scene": "recon_52_20",
+      "histMs": 3895,
+      "attempt": 4,
+      "body": {
+        "ok": true,
+        "winProb": 0.13488388250535832
+      }
+    },
+    {
+      "http": 200,
+      "wall": 6.956,
+      "at": 1797848349.653,
+      "elapsedMs": 3416,
+      "ok": true,
+      "winProb": 0.135,
+      "scene": "recon_52_20",
+      "histMs": 3895,
+      "attempt": 5,
+      "body": {
+        "ok": true,
+        "winProb": 0.13488388250535832
+      }
+    },
+    {
+      "http": 200,
+      "wall": 18.056,
+      "at": 1797848349.653,
+      "elapsedMs": 4238,
+      "ok": true,
+      "winProb": 0.638,
+      "scene": "recon_53_21",
+      "histMs": 3675,
+      "attempt": 1,
+      "body": {
+        "ok": true,
+        "winProb": 0.6381206391160054
+      }
+    },
+    {
+      "http": 200,
+      "wall": 60.73,
+      "at": 1797848349.655,
+      "elapsedMs": 4722,
+      "ok": true,
+      "winProb": 0.638,
+      "scene": "recon_53_21",
+      "histMs": 3675,
+      "attempt": 2,
+      "body": {
+        "ok": true,
+        "winProb": 0.6381206391160054
+      }
+    },
+    {
+      "http": 429,
+      "error": "HTTP 429",
+      "wall": 71.303,
+      "at": 1797848349.653,
+      "scene": "recon_53_21",
+      "histMs": 3675,
+      "attempt": 3,
+      "body": {
+        "raw": "Rate exceeded."
+      }
+    },
+    {
+      "http": 200,
+      "wall": 13.926,
+      "at": 1797848349.654,
+      "elapsedMs": 4338,
+      "ok": true,
+      "winProb": 0.638,
+      "scene": "recon_53_21",
+      "histMs": 3675,
+      "attempt": 4,
+      "body": {
+        "ok": true,
+        "winProb": 0.6381206391160054
+      }
+    },
+    {
+      "http": 200,
+      "wall": 29.523,
+      "at": 1797848349.654,
+      "elapsedMs": 4487,
+      "ok": true,
+      "winProb": 0.638,
+      "scene": "recon_53_21",
+      "histMs": 3675,
+      "attempt": 5,
+      "body": {
+        "ok": true,
+        "winProb": 0.6381206391160054
+      }
+    },
+    {
+      "http": 200,
+      "wall": 9.523,
+      "at": 1797848349.654,
+      "elapsedMs": 2518,
+      "ok": true,
+      "winProb": 0.036,
+      "scene": "recon_54_20",
+      "histMs": 3498,
+      "attempt": 1,
+      "body": {
+        "ok": true,
+        "winProb": 0.03572776010704998
+      }
+    },
+    {
+      "http": 200,
+      "wall": 32.445,
+      "at": 1797848349.654,
+      "elapsedMs": 2923,
+      "ok": true,
+      "winProb": 0.036,
+      "scene": "recon_54_20",
+      "histMs": 3498,
+      "attempt": 2,
+      "body": {
+        "ok": true,
+        "winProb": 0.03572776010704998
+      }
+    },
+    {
+      "http": 200,
+      "wall": 35.125,
+      "at": 1797848349.654,
+      "elapsedMs": 2574,
+      "ok": true,
+      "winProb": 0.036,
+      "scene": "recon_54_20",
+      "histMs": 3498,
+      "attempt": 3,
+      "body": {
+        "ok": true,
+        "winProb": 0.03572776010704998
+      }
+    },
+    {
+      "http": 429,
+      "error": "HTTP 429",
+      "wall": 71.291,
+      "at": 1797848349.654,
+      "scene": "recon_54_20",
+      "histMs": 3498,
+      "attempt": 4,
+      "body": {
+        "raw": "Rate exceeded."
+      }
+    },
+    {
+      "http": 429,
+      "error": "HTTP 429",
+      "wall": 71.171,
+      "at": 1797848349.656,
+      "scene": "recon_54_20",
+      "histMs": 3498,
+      "attempt": 5,
+      "body": {
+        "raw": "Rate exceeded."
+      }
+    },
+    {
+      "http": 429,
+      "error": "HTTP 429",
+      "wall": 71.303,
+      "at": 1797848349.654,
+      "scene": "recon_55_21",
+      "histMs": 3489,
+      "attempt": 1,
+      "body": {
+        "raw": "Rate exceeded."
+      }
+    },
+    {
+      "http": 200,
+      "wall": 64.613,
+      "at": 1797848349.656,
+      "elapsedMs": 3860,
+      "ok": true,
+      "winProb": 0.022,
+      "scene": "recon_55_21",
+      "histMs": 3489,
+      "attempt": 2,
+      "body": {
+        "ok": true,
+        "winProb": 0.02246124046248253
+      }
+    },
+    {
+      "http": 200,
+      "wall": 48.611,
+      "at": 1797848349.656,
+      "elapsedMs": 3870,
+      "ok": true,
+      "winProb": 0.022,
+      "scene": "recon_55_21",
+      "histMs": 3489,
+      "attempt": 3,
+      "body": {
+        "ok": true,
+        "winProb": 0.02246124046248253
+      }
+    },
+    {
+      "http": 200,
+      "wall": 68.491,
+      "at": 1797848349.655,
+      "elapsedMs": 3885,
+      "ok": true,
+      "winProb": 0.022,
+      "scene": "recon_55_21",
+      "histMs": 3489,
+      "attempt": 4,
+      "body": {
+        "ok": true,
+        "winProb": 0.02246124046248253
+      }
+    },
+    {
+      "http": 200,
+      "wall": 21.661,
+      "at": 1797848349.655,
+      "elapsedMs": 3599,
+      "ok": true,
+      "winProb": 0.022,
+      "scene": "recon_55_21",
+      "histMs": 3489,
+      "attempt": 5,
+      "body": {
+        "ok": true,
+        "winProb": 0.02246124046248253
+      }
+    },
+    {
+      "http": 200,
+      "wall": 44.736,
+      "at": 1797848349.655,
+      "elapsedMs": 3226,
+      "ok": true,
+      "winProb": 0.56,
+      "scene": "recon_56_21",
+      "histMs": 3415,
+      "attempt": 1,
+      "body": {
+        "ok": true,
+        "winProb": 0.5597165673079135
+      }
+    },
+    {
+      "http": 200,
+      "wall": 25.025,
+      "at": 1797848349.655,
+      "elapsedMs": 3351,
+      "ok": true,
+      "winProb": 0.56,
+      "scene": "recon_56_21",
+      "histMs": 3415,
+      "attempt": 2,
+      "body": {
+        "ok": true,
+        "winProb": 0.5597165673079135
+      }
+    },
+    {
+      "http": 200,
+      "wall": 38.257,
+      "at": 1797848349.655,
+      "elapsedMs": 3227,
+      "ok": true,
+      "winProb": 0.56,
+      "scene": "recon_56_21",
+      "histMs": 3415,
+      "attempt": 3,
+      "body": {
+        "ok": true,
+        "winProb": 0.5597165673079135
+      }
+    },
+    {
+      "http": 200,
+      "wall": 41.507,
+      "at": 1797848349.655,
+      "elapsedMs": 3220,
+      "ok": true,
+      "winProb": 0.56,
+      "scene": "recon_56_21",
+      "histMs": 3415,
+      "attempt": 4,
+      "body": {
+        "ok": true,
+        "winProb": 0.5597165673079135
+      }
+    },
+    {
+      "http": 429,
+      "error": "HTTP 429",
+      "wall": 71.174,
+      "at": 1797848349.652,
+      "scene": "recon_56_21",
+      "histMs": 3415,
+      "attempt": 5,
+      "body": {
+        "raw": "Rate exceeded."
+      }
+    }
+  ],
+  "total": 71.99841387500055,
+  "start_utc": "2026-12-21T10:19:09Z",
+  "end_utc": "2026-12-21T10:20:21Z"
+}

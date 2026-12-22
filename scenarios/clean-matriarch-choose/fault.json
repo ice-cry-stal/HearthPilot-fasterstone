@@ -1,0 +1,18 @@
+{
+  "at": "2026-12-19T15:55:55.297",
+  "stage": "plan",
+  "reason": "无法生成鼠标动作",
+  "action": "PLAY_CARD",
+  "request": "advise",
+  "match": 13,
+  "turn": 18,
+  "handSize": 5,
+  "inputSerial": 35,
+  "blockDepth": 0,
+  "lastTask": 791,
+  "gestures": 0,
+  "source": 183,
+  "target": 0,
+  "elapsedMs": 2368,
+  "roundTripMs": 2723.7765410000065
+}

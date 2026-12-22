@@ -3,7 +3,6 @@ using SabberStoneCore.Enchants;
 using SabberStoneCore.Model;
 using SabberStoneCore.Model.Entities;
 using SabberStoneCore.Tasks.SimpleTasks;
-using System;
 
 namespace SabberStoneCore.CardSets.Client.Sets
 {
@@ -14,10 +13,8 @@ namespace SabberStoneCore.CardSets.Client.Sets
         {
             card.Implemented = true;
             card.ExcludeFromLegacyRandomPools = true;
-            card.Power = new Power { DeathrattleTask = new CustomTask((g, c, s, t, stack) => {
-                int count = Math.Max(0, ((Minion)s).AttackDamage);
-                for (int i = 0; i < count; i++) Generic.Draw(c);
-            }) };
+            card.Power = new Power { DeathrattleTask = new CustomTask((g, c, s, t, stack) =>
+                Generic.DrawRepeated(c, ((Minion)s).AttackDamage)) };
         }
 
     }

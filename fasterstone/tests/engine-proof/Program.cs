@@ -15,6 +15,7 @@ if (args.Contains("--canonical-policy-only")) { CanonicalPolicyChecks.Run(); ret
 if (args.Contains("--shadow-trial-only")) { ShadowTrialProof.Run(); return; }
 if (args.Contains("--card-facts-only")) { CardFactsProof.Run(); return; }
 if (args.Contains("--retail-3722-only")) { Retail3722Proof.Run(); return; }
+if (args.Contains("--foraging-slyvern-only")) { StandardSetsProof.Run(selectedProofs: new Action[] { ForagingSlyvernProof.Run }); return; }
 if (args.Contains("--attack-trigger-cards-only")) { AttackTriggerSweepProof.PositiveControls(); return; }
 if (args.Contains("--attack-trigger-inventory-only")) { AttackTriggerSweepProof.Inventory(); return; }
 if (args.Contains("--core-card-proofs-only")) { Core2026Proof.CardProofs(); return; }

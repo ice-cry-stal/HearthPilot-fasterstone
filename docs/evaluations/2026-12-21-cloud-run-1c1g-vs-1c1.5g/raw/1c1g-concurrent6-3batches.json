@@ -1,0 +1,230 @@
+{
+  "warmups": [
+    {
+      "http": 200,
+      "wall": 3.077,
+      "at": 1797851580.101,
+      "elapsedMs": 2857,
+      "ok": true,
+      "winProb": 0.085
+    }
+  ],
+  "warm_start_utc": "2026-12-21T11:13:00Z",
+  "batches": [
+    {
+      "batch": 1,
+      "ok": 4,
+      "wall": 14.124975124999764,
+      "start_utc": "2026-12-21T11:13:05Z",
+      "end_utc": "2026-12-21T11:13:19Z"
+    },
+    {
+      "batch": 2,
+      "ok": 4,
+      "wall": 13.301469165999151,
+      "start_utc": "2026-12-21T11:13:31Z",
+      "end_utc": "2026-12-21T11:13:44Z"
+    },
+    {
+      "batch": 3,
+      "ok": 4,
+      "wall": 13.298893249993853,
+      "start_utc": "2026-12-21T11:13:56Z",
+      "end_utc": "2026-12-21T11:14:09Z"
+    }
+  ],
+  "results": [
+    {
+      "http": 200,
+      "wall": 10.303,
+      "at": 1797851585.194,
+      "elapsedMs": 2818,
+      "ok": true,
+      "winProb": 0.085,
+      "scene": "clean-matriarch-choose",
+      "histMs": 3213,
+      "batch": 1
+    },
+    {
+      "http": 200,
+      "wall": 14.112,
+      "at": 1797851585.194,
+      "elapsedMs": 3563,
+      "ok": true,
+      "winProb": 0.135,
+      "scene": "recon_52_20",
+      "histMs": 3895,
+      "batch": 1
+    },
+    {
+      "http": 200,
+      "wall": 7.481,
+      "at": 1797851585.195,
+      "elapsedMs": 4662,
+      "ok": true,
+      "winProb": 0.638,
+      "scene": "recon_53_21",
+      "histMs": 3675,
+      "batch": 1
+    },
+    {
+      "http": 200,
+      "wall": 2.815,
+      "at": 1797851585.195,
+      "elapsedMs": 2610,
+      "ok": true,
+      "winProb": 0.036,
+      "scene": "recon_54_20",
+      "histMs": 3498,
+      "batch": 1
+    },
+    {
+      "http": 429,
+      "error": "HTTP 429",
+      "body": "Rate exceeded.",
+      "wall": 11.207,
+      "at": 1797851585.195,
+      "scene": "recon_55_21",
+      "histMs": 3489,
+      "batch": 1
+    },
+    {
+      "http": 429,
+      "error": "HTTP 429",
+      "body": "Rate exceeded.",
+      "wall": 12.284,
+      "at": 1797851585.194,
+      "scene": "recon_56_21",
+      "histMs": 3415,
+      "batch": 1
+    },
+    {
+      "http": 429,
+      "error": "HTTP 429",
+      "body": "Rate exceeded.",
+      "wall": 10.548,
+      "at": 1797851611.314,
+      "scene": "clean-matriarch-choose",
+      "histMs": 3213,
+      "batch": 2
+    },
+    {
+      "http": 200,
+      "wall": 3.574,
+      "at": 1797851611.314,
+      "elapsedMs": 3379,
+      "ok": true,
+      "winProb": 0.135,
+      "scene": "recon_52_20",
+      "histMs": 3895,
+      "batch": 2
+    },
+    {
+      "http": 200,
+      "wall": 7.614,
+      "at": 1797851611.314,
+      "elapsedMs": 4066,
+      "ok": true,
+      "winProb": 0.638,
+      "scene": "recon_53_21",
+      "histMs": 3675,
+      "batch": 2
+    },
+    {
+      "http": 200,
+      "wall": 13.299,
+      "at": 1797851611.314,
+      "elapsedMs": 2372,
+      "ok": true,
+      "winProb": 0.036,
+      "scene": "recon_54_20",
+      "histMs": 3498,
+      "batch": 2
+    },
+    {
+      "http": 429,
+      "error": "HTTP 429",
+      "body": "Rate exceeded.",
+      "wall": 10.547,
+      "at": 1797851611.314,
+      "scene": "recon_55_21",
+      "histMs": 3489,
+      "batch": 2
+    },
+    {
+      "http": 200,
+      "wall": 10.767,
+      "at": 1797851611.313,
+      "elapsedMs": 3142,
+      "ok": true,
+      "winProb": 0.56,
+      "scene": "recon_56_21",
+      "histMs": 3415,
+      "batch": 2
+    },
+    {
+      "http": 429,
+      "error": "HTTP 429",
+      "body": "Rate exceeded.",
+      "wall": 10.336,
+      "at": 1797851636.617,
+      "scene": "clean-matriarch-choose",
+      "histMs": 3213,
+      "batch": 3
+    },
+    {
+      "http": 200,
+      "wall": 3.187,
+      "at": 1797851636.617,
+      "elapsedMs": 3010,
+      "ok": true,
+      "winProb": 0.135,
+      "scene": "recon_52_20",
+      "histMs": 3895,
+      "batch": 3
+    },
+    {
+      "http": 200,
+      "wall": 9.645,
+      "at": 1797851636.617,
+      "elapsedMs": 4075,
+      "ok": true,
+      "winProb": 0.638,
+      "scene": "recon_53_21",
+      "histMs": 3675,
+      "batch": 3
+    },
+    {
+      "http": 200,
+      "wall": 5.562,
+      "at": 1797851636.618,
+      "elapsedMs": 2371,
+      "ok": true,
+      "winProb": 0.036,
+      "scene": "recon_54_20",
+      "histMs": 3498,
+      "batch": 3
+    },
+    {
+      "http": 200,
+      "wall": 13.296,
+      "at": 1797851636.617,
+      "elapsedMs": 3646,
+      "ok": true,
+      "winProb": 0.022,
+      "scene": "recon_55_21",
+      "histMs": 3489,
+      "batch": 3
+    },
+    {
+      "http": 429,
+      "error": "HTTP 429",
+      "body": "Rate exceeded.",
+      "wall": 10.339,
+      "at": 1797851636.616,
+      "scene": "recon_56_21",
+      "histMs": 3415,
+      "batch": 3
+    }
+  ]
+}

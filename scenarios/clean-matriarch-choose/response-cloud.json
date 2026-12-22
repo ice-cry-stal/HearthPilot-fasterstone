@@ -1,0 +1,173 @@
+{
+  "ok": true,
+  "type": "advise",
+  "lethal": false,
+  "rerankerChanged": false,
+  "drawFirstReordered": false,
+  "model": "HearthPilot",
+  "elapsedMs": 3213,
+  "nodes": 64,
+  "planReused": false,
+  "line": [
+    {
+      "type": "PLAY_CARD",
+      "source": "BE_036",
+      "ability": "",
+      "target": "",
+      "sourceEntityId": 183,
+      "targetEntityId": 0,
+      "chooseOne": -1,
+      "position": 2
+    },
+    {
+      "type": "CHOOSE",
+      "source": "",
+      "ability": "",
+      "target": "CAP_102",
+      "sourceEntityId": 0,
+      "targetEntityId": 46,
+      "chooseOne": 0,
+      "position": -1
+    },
+    {
+      "type": "HERO_ATTACK",
+      "source": "__OWN_HERO__",
+      "ability": "",
+      "target": "__ENEMY_HERO__",
+      "sourceEntityId": 70,
+      "targetEntityId": 68,
+      "chooseOne": 0,
+      "position": -1
+    },
+    {
+      "type": "PLAY_CARD",
+      "source": "CORE_AT_123",
+      "ability": "",
+      "target": "",
+      "sourceEntityId": 186,
+      "targetEntityId": 0,
+      "chooseOne": -1,
+      "position": 2
+    },
+    {
+      "type": "PLAY_CARD",
+      "source": "CAP_102",
+      "ability": "",
+      "target": "",
+      "sourceEntityId": 46,
+      "targetEntityId": 0,
+      "chooseOne": -1,
+      "position": -1
+    },
+    {
+      "type": "PLAY_CARD",
+      "source": "CATA_584",
+      "ability": "",
+      "target": "",
+      "sourceEntityId": 56,
+      "targetEntityId": 0,
+      "chooseOne": -1,
+      "position": 0
+    },
+    {
+      "type": "ACTIVATE_LOCATION",
+      "source": "CATA_584",
+      "ability": "",
+      "target": "",
+      "sourceEntityId": 56,
+      "targetEntityId": 0,
+      "chooseOne": 0,
+      "position": -1
+    },
+    {
+      "type": "ACTIVATE_LOCATION",
+      "source": "CATA_584",
+      "ability": "",
+      "target": "",
+      "sourceEntityId": 59,
+      "targetEntityId": 0,
+      "chooseOne": 0,
+      "position": -1
+    },
+    {
+      "type": "END_TURN",
+      "source": "",
+      "ability": "",
+      "target": "",
+      "sourceEntityId": 0,
+      "targetEntityId": 0,
+      "chooseOne": 0,
+      "position": -1
+    }
+  ],
+  "candidates": [
+    {
+      "step": {
+        "type": "PLAY_CARD",
+        "source": "CORE_AT_123",
+        "ability": "",
+        "target": "",
+        "sourceEntityId": 186,
+        "targetEntityId": 0,
+        "chooseOne": -1,
+        "position": 1
+      },
+      "score": -0.4028,
+      "delta": 1.2388,
+      "winProb": 0.2437,
+      "winrateDelta": 0.1583
+    },
+    {
+      "step": {
+        "type": "PLAY_CARD",
+        "source": "CORE_AT_123",
+        "ability": "",
+        "target": "",
+        "sourceEntityId": 186,
+        "targetEntityId": 0,
+        "chooseOne": -1,
+        "position": 2
+      },
+      "score": -0.5445,
+      "delta": 1.0972,
+      "winProb": 0.2186,
+      "winrateDelta": 0.1332
+    },
+    {
+      "step": {
+        "type": "HERO_ATTACK",
+        "source": "__OWN_HERO__",
+        "ability": "",
+        "target": "EDR_810t",
+        "sourceEntityId": 70,
+        "targetEntityId": 157,
+        "chooseOne": 0,
+        "position": -1
+      },
+      "score": -1.5157,
+      "delta": 0.1259,
+      "winProb": 0.0958,
+      "winrateDelta": 0.0104
+    }
+  ],
+  "winProb": 0.08540381698505593,
+  "neuralWinProb": 0.08540381698505593,
+  "neuralLogit": -2.3710918,
+  "posterior": [
+    {
+      "deck": "兆示鲜血K",
+      "prob": 1
+    },
+    {
+      "deck": "邪恩佐斯K",
+      "prob": 0
+    },
+    {
+      "deck": "邪血蛋K",
+      "prob": 0
+    }
+  ],
+  "warnings": [],
+  "roundTripMs": 3842.6409580006293,
+  "tokenRefreshMs": 1059.6131660004176
+}

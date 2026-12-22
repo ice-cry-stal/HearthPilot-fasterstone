@@ -118,7 +118,10 @@ In a focused single-deck Egg Warrior evaluation, `v6 vs v5` reached **81.25%** (
 | `client/` | Official log reader, read-only recommendation overlay, and unit tests |
 | `exp/decks/` | Archived deck subsets |
 | `tests/r11-speed-client/` | Binary inference client wire fixture |
+| `scenarios/` | Reproducible simulation and protocol scenarios |
+| `checkpoints/` | Local model checkpoints (not version controlled) |
 | `docs/` | Research notes, development plans, and archived benchmark reports |
+| `docs/guides/` | [Feature overview](docs/guides/功能介绍.docx) and [training workflow](docs/guides/训练流程.docx) |
 
 Use HearthPilot for local simulation, reproducible research, and analysis of authorized data. The author reached Legend with `v6`. The offline simulator, neural search, training and evaluation stack, and read-only overlay for official Hearthstone logs are open source; this project does not include the final input-execution or clicking layer. Respect game rules and platform terms. Hearthstone and Blizzard are trademarks of their respective owners. This independent project is unaffiliated with Blizzard Entertainment.
 

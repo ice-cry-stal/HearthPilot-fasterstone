@@ -176,7 +176,7 @@ def main():
 
     device = choose_device(args.device, torch)
     if device == "cpu":
-        torch.set_num_threads(1)
+        torch.set_num_threads(int(os.environ.get("HEARTHPILOT_CPU_THREADS", "1")))
     bf16 = device == "cuda" if args.bf16 is None else args.bf16
     worker = InferenceWorker(device, bf16, compile_model=False)
     try:

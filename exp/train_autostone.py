@@ -39,6 +39,7 @@ HISTORY_MODES = ("full", "prev_turns", "none")
 GLOBAL_DEAD_COUNTER_TAGS = ("TAG_394", "TAG_418")
 GLOBAL_DEAD_COUNTER_TAGS_V3 = (*GLOBAL_DEAD_COUNTER_TAGS, "GLOBAL_SPELLS_PLAYED", "GLOBAL_SPELL_SCHOOLS")
 EOT_DEAD_TURN_TAGS = ("TAG_406", "TAG_417", "TAG_368", "TAG_398", "TAG_821")
+HAND_AGE = slice(84, 89)
 
 
 @dataclass(frozen=True)
@@ -69,6 +70,7 @@ class AutoConfig:
     use_clock_head: bool = False
     history_mode: str = "full"
     eot_mask_version: int = 1
+    mask_hand_age: bool = False
 
     def __post_init__(self):
         if self.eot_mask_version not in (1, 2, 3):
@@ -381,12 +383,19 @@ class AutoStoneNet(nn.Module):
         deck = self.mean_cards(batch["priv_deck"], batch["priv_counts"])
         return self.priv_critic(torch.cat((cls, hist_last, hand, deck), dim=-1)).squeeze(-1).float()
 
+    def normalized_dense(self, dense):
+        # 线上和导出模型可直接收到未经过 encode_state 的原始张量。
+        if self.config.mask_hand_age:
+            dense = dense.clone()
+            dense[:, HAND_AGE] = 0
+        return (dense - self.dense_mean) / self.dense_std
+
     def score_states(self, batch, memory, hist_last, hist_mask, privileged=False, return_aux=False, return_rep=False):
         own = self.mean_cards(batch["deck"], batch["deck_counts"])
         if hist_last is None:
             hist_last = own.new_zeros((own.shape[0], self.config.d_model))
         played = self.mean_cards(batch["played"], batch["played_counts"])
-        dense = (batch["dense"] - self.dense_mean) / self.dense_std
+        dense = self.normalized_dense(batch["dense"])
         cls = self.cls_proj(torch.cat((dense, own, played, hist_last), dim=-1))
         cls = cls + self.zone_emb.weight[0].to(cls.dtype)
         base = self.embed_card(batch["tok_ids"])
@@ -581,6 +590,8 @@ def save_checkpoint(path, model, vocab, **extra):
         del config["mask_eot_dead_features"]
     if model.config.eot_mask_version == 1:
         del config["eot_mask_version"]
+    if not model.config.mask_hand_age:
+        del config["mask_hand_age"]
     if not model.config.use_clock_head:
         del config["use_clock_head"]
     if model.config.history_mode == "full":
@@ -592,7 +603,7 @@ def save_checkpoint(path, model, vocab, **extra):
 
 
 def load_checkpoint(path, device, *, attach_delta_head=False, delta_arch=None, mask_eot_dead_features=None,
-                    attach_clock_head=False, history_mode=None, eot_mask_version=None):
+                    attach_clock_head=False, history_mode=None, eot_mask_version=None, mask_hand_age=False):
     if history_mode is not None and history_mode not in HISTORY_MODES:
         raise ValueError(f"Unsupported history_mode: {history_mode}")
     if delta_arch is not None and delta_arch not in (1, 2):
@@ -604,6 +615,8 @@ def load_checkpoint(path, device, *, attach_delta_head=False, delta_arch=None, m
     if sorted(vocab.values()) != list(range(1, len(vocab) + 1)):
         raise ValueError("AutoStone vocabulary must use consecutive positive IDs")
     config = model_config({"arch_version": 1, **checkpoint["config"]})
+    if mask_hand_age:
+        config = replace(config, mask_hand_age=True)
     if history_mode is not None:
         config = replace(config, history_mode=history_mode)
     if eot_mask_version is not None:
@@ -903,6 +916,8 @@ def encode_state(sample, vocab, actions=True, privileged=False, config=AutoConfi
                played=played, played_counts=played_counts, tok_ids=[vocab.get(t["CardId"], 0) for t in tokens],
                tok_zone=[t["Zone"] for t in tokens], tok_slot=[t["Slot"] for t in tokens],
                tok_attrs=[feature_vector(t["Attrs"], config.tok_attr_dim) for t in tokens])
+    if config.mask_hand_age:
+        row["dense"][HAND_AGE] = 0
     if config.max_comp:
         row["tok_comp_ids"] = [feature_vector([vocab.get(card, 0) for card in t.get("CompIds", ())],
                                               config.max_comp) for t in tokens]
@@ -1124,6 +1139,8 @@ def set_dense_stats(model, games):
             values = np.asarray([feature_vector(dense_features(s["State"]), width)
                                  for s in game.get(key, ())], dtype=np.float64)
             if len(values):
+                if model.config.mask_hand_age:
+                    values[:, HAND_AGE] = 0
                 if key == "EotSamples" and model.config.mask_eot_dead_features:
                     values[:, 76] = 0
                     if model.config.eot_mask_version in (2, 3):

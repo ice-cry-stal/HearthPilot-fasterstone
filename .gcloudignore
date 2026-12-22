@@ -1,0 +1,17 @@
+# Files excluded from Cloud Build source uploads for the Cloud Run advisor image.
+# Only deploy/cloud-run/Dockerfile reads this context; keep checkpoints/g12c2-final.pt.
+.gcloudignore
+.git/
+**/__pycache__/
+**/bin/
+**/obj/
+**/*.pyc
+docs/
+client/
+scenarios/
+fasterstone/tests/
+exp/decks/
+/tests/
+checkpoints/*
+!checkpoints/g12c2-final.pt
+*.log

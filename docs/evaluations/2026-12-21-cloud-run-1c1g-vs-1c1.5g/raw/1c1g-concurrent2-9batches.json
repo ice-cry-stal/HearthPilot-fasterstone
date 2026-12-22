@@ -1,0 +1,312 @@
+{
+  "warmups": [
+    {
+      "http": 200,
+      "wall": 3.336,
+      "at": 1797851770.954,
+      "elapsedMs": 3111,
+      "ok": true,
+      "winProb": 0.085
+    }
+  ],
+  "batches": [
+    {
+      "batch": 1,
+      "pair": [
+        "clean-matriarch-choose",
+        "recon_52_20"
+      ],
+      "ok": 2,
+      "wall": 6.60523375000048,
+      "start_utc": "2026-12-21T11:16:16Z",
+      "end_utc": "2026-12-21T11:16:22Z"
+    },
+    {
+      "batch": 2,
+      "pair": [
+        "recon_53_21",
+        "recon_54_20"
+      ],
+      "ok": 2,
+      "wall": 8.14800629200181,
+      "start_utc": "2026-12-21T11:16:27Z",
+      "end_utc": "2026-12-21T11:16:36Z"
+    },
+    {
+      "batch": 3,
+      "pair": [
+        "recon_55_21",
+        "recon_56_21"
+      ],
+      "ok": 2,
+      "wall": 7.100233666002168,
+      "start_utc": "2026-12-21T11:16:41Z",
+      "end_utc": "2026-12-21T11:16:48Z"
+    },
+    {
+      "batch": 4,
+      "pair": [
+        "clean-matriarch-choose",
+        "recon_53_21"
+      ],
+      "ok": 2,
+      "wall": 7.224740292003844,
+      "start_utc": "2026-12-21T11:16:53Z",
+      "end_utc": "2026-12-21T11:17:00Z"
+    },
+    {
+      "batch": 5,
+      "pair": [
+        "recon_52_20",
+        "recon_55_21"
+      ],
+      "ok": 1,
+      "wall": 4.34908012500091,
+      "start_utc": "2026-12-21T11:17:05Z",
+      "end_utc": "2026-12-21T11:17:09Z"
+    },
+    {
+      "batch": 6,
+      "pair": [
+        "recon_54_20",
+        "recon_56_21"
+      ],
+      "ok": 2,
+      "wall": 5.912277083996742,
+      "start_utc": "2026-12-21T11:17:14Z",
+      "end_utc": "2026-12-21T11:17:20Z"
+    },
+    {
+      "batch": 7,
+      "pair": [
+        "clean-matriarch-choose",
+        "recon_54_20"
+      ],
+      "ok": 2,
+      "wall": 5.633343458001036,
+      "start_utc": "2026-12-21T11:17:25Z",
+      "end_utc": "2026-12-21T11:17:31Z"
+    },
+    {
+      "batch": 8,
+      "pair": [
+        "recon_52_20",
+        "recon_56_21"
+      ],
+      "ok": 2,
+      "wall": 7.916041125004995,
+      "start_utc": "2026-12-21T11:17:36Z",
+      "end_utc": "2026-12-21T11:17:44Z"
+    },
+    {
+      "batch": 9,
+      "pair": [
+        "recon_53_21",
+        "recon_55_21"
+      ],
+      "ok": 2,
+      "wall": 8.325933749998512,
+      "start_utc": "2026-12-21T11:17:49Z",
+      "end_utc": "2026-12-21T11:17:57Z"
+    }
+  ],
+  "results": [
+    {
+      "http": 200,
+      "wall": 6.597,
+      "at": 1797851776.301,
+      "elapsedMs": 2792,
+      "ok": true,
+      "winProb": 0.085,
+      "scene": "clean-matriarch-choose",
+      "histMs": 3213,
+      "batch": 1
+    },
+    {
+      "http": 200,
+      "wall": 3.8,
+      "at": 1797851776.301,
+      "elapsedMs": 3633,
+      "ok": true,
+      "winProb": 0.135,
+      "scene": "recon_52_20",
+      "histMs": 3895,
+      "batch": 1
+    },
+    {
+      "http": 200,
+      "wall": 4.948,
+      "at": 1797851787.905,
+      "elapsedMs": 4742,
+      "ok": true,
+      "winProb": 0.638,
+      "scene": "recon_53_21",
+      "histMs": 3675,
+      "batch": 2
+    },
+    {
+      "http": 200,
+      "wall": 8.146,
+      "at": 1797851787.905,
+      "elapsedMs": 3033,
+      "ok": true,
+      "winProb": 0.036,
+      "scene": "recon_54_20",
+      "histMs": 3498,
+      "batch": 2
+    },
+    {
+      "http": 200,
+      "wall": 7.099,
+      "at": 1797851801.054,
+      "elapsedMs": 3487,
+      "ok": true,
+      "winProb": 0.022,
+      "scene": "recon_55_21",
+      "histMs": 3489,
+      "batch": 3
+    },
+    {
+      "http": 200,
+      "wall": 3.595,
+      "at": 1797851801.054,
+      "elapsedMs": 3391,
+      "ok": true,
+      "winProb": 0.56,
+      "scene": "recon_56_21",
+      "histMs": 3415,
+      "batch": 3
+    },
+    {
+      "http": 200,
+      "wall": 2.909,
+      "at": 1797851813.155,
+      "elapsedMs": 2690,
+      "ok": true,
+      "winProb": 0.085,
+      "scene": "clean-matriarch-choose",
+      "histMs": 3213,
+      "batch": 4
+    },
+    {
+      "http": 200,
+      "wall": 7.224,
+      "at": 1797851813.155,
+      "elapsedMs": 4141,
+      "ok": true,
+      "winProb": 0.638,
+      "scene": "recon_53_21",
+      "histMs": 3675,
+      "batch": 4
+    },
+    {
+      "http": 200,
+      "wall": 4.347,
+      "at": 1797851825.385,
+      "elapsedMs": 4190,
+      "ok": true,
+      "winProb": 0.135,
+      "scene": "recon_52_20",
+      "histMs": 3895,
+      "batch": 5
+    },
+    {
+      "http": 429,
+      "error": "HTTP 429",
+      "body": "Rate exceeded.",
+      "wall": 1.032,
+      "at": 1797851825.385,
+      "scene": "recon_55_21",
+      "histMs": 3489,
+      "batch": 5
+    },
+    {
+      "http": 200,
+      "wall": 5.911,
+      "at": 1797851834.74,
+      "elapsedMs": 2544,
+      "ok": true,
+      "winProb": 0.036,
+      "scene": "recon_54_20",
+      "histMs": 3498,
+      "batch": 6
+    },
+    {
+      "http": 200,
+      "wall": 3.359,
+      "at": 1797851834.739,
+      "elapsedMs": 3160,
+      "ok": true,
+      "winProb": 0.56,
+      "scene": "recon_56_21",
+      "histMs": 3415,
+      "batch": 6
+    },
+    {
+      "http": 200,
+      "wall": 5.632,
+      "at": 1797851845.655,
+      "elapsedMs": 2605,
+      "ok": true,
+      "winProb": 0.085,
+      "scene": "clean-matriarch-choose",
+      "histMs": 3213,
+      "batch": 7
+    },
+    {
+      "http": 200,
+      "wall": 3.127,
+      "at": 1797851845.654,
+      "elapsedMs": 2654,
+      "ok": true,
+      "winProb": 0.036,
+      "scene": "recon_54_20",
+      "histMs": 3498,
+      "batch": 7
+    },
+    {
+      "http": 200,
+      "wall": 7.915,
+      "at": 1797851856.289,
+      "elapsedMs": 3510,
+      "ok": true,
+      "winProb": 0.135,
+      "scene": "recon_52_20",
+      "histMs": 3895,
+      "batch": 8
+    },
+    {
+      "http": 200,
+      "wall": 3.526,
+      "at": 1797851856.289,
+      "elapsedMs": 3265,
+      "ok": true,
+      "winProb": 0.56,
+      "scene": "recon_56_21",
+      "histMs": 3415,
+      "batch": 8
+    },
+    {
+      "http": 200,
+      "wall": 8.324,
+      "at": 1797851869.208,
+      "elapsedMs": 4267,
+      "ok": true,
+      "winProb": 0.638,
+      "scene": "recon_53_21",
+      "histMs": 3675,
+      "batch": 9
+    },
+    {
+      "http": 200,
+      "wall": 4.016,
+      "at": 1797851869.208,
+      "elapsedMs": 3805,
+      "ok": true,
+      "winProb": 0.022,
+      "scene": "recon_55_21",
+      "histMs": 3489,
+      "batch": 9
+    }
+  ]
+}

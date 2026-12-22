@@ -460,7 +460,7 @@ internal static partial class TurnValueExperiment
         MetaSearchNet.FillLiveGlobalRules20(own, enemy, rules);
         for (int i = 0; i < rules.Length; i++) dense[64 + i] = (float)rules[i];
         if (!temporal.IsEmpty)
-            for (int i = 0; i < 12; i++) dense[84 + i] = (float)temporal[i];
+            for (int i = 5; i < 12; i++) dense[84 + i] = (float)temporal[i];
         MetaSearchNet.FillAura4(own, enemy, dense.Slice(96, 4));
         dense[100] = Math.Clamp(cardsPlayed, 0, 15) / 5f;
         dense[101] = Math.Clamp(controller.CurrentSpellPower, 0, 10) / 5f;
@@ -1425,6 +1425,8 @@ internal static partial class TurnValueExperiment
             if (liveBase == null)
                 ComputeTemporalBase(temporal, game, ctrl, ctrl.Opponent, handEntered, mulliganKept, played, brain, history);
             else liveBase.AsSpan(0, 12).CopyTo(temporal);
+            // 手牌年龄特征（temporal[0..4]）属于隐藏信息，严格口径下一律清零。
+            temporal[..5].Clear();
             WithActionTemporal(temporal, facts, prior.OwnHp, prior.EnemyHp, prior.OwnAttack, prior.EnemyAttack);
             if (liveLog != null)
             {

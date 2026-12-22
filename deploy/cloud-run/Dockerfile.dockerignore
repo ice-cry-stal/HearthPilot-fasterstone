@@ -1,0 +1,12 @@
+.git
+**/__pycache__
+**/bin
+**/obj
+docs
+client
+scenarios
+fasterstone/tests
+exp/decks
+/tests
+checkpoints/*
+!checkpoints/g12c2-final.pt

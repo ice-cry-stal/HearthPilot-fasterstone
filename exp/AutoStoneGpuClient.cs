@@ -1,4 +1,5 @@
 using System.Buffers.Binary;
+using System.Diagnostics;
 using System.Net.Sockets;
 using System.Runtime.InteropServices;
 using System.Text;
@@ -37,6 +38,17 @@ internal static partial class TurnValueExperiment
         private bool hasClockHead;
         private ThreadLocal<StepCache> stepCaches;
         private int disposed;
+        private long modelCalls;
+        private long modelTicks;
+
+        public long ModelCalls => Interlocked.Read(ref modelCalls);
+        public double ModelMs => Interlocked.Read(ref modelTicks) * 1000.0 / Stopwatch.Frequency;
+
+        public void ResetModelTiming()
+        {
+            Interlocked.Exchange(ref modelCalls, 0);
+            Interlocked.Exchange(ref modelTicks, 0);
+        }
 
         public bool HasDeltaHead
         {
@@ -87,38 +99,47 @@ internal static partial class TurnValueExperiment
         private byte[] Request(Action<BinaryWriter> encode)
         {
             ObjectDisposedException.ThrowIf(disposed != 0, this);
-            using var frame = new MemoryStream();
-            frame.Position = sizeof(uint);
-            using (var writer = new BinaryWriter(frame, Encoding.UTF8, leaveOpen: true)) encode(writer);
-            long length = frame.Length - sizeof(uint);
-            if (length > MaxFrame) throw new InvalidDataException("AutoStone GPU request exceeds the frame limit.");
-            var bytes = frame.GetBuffer();
-            BinaryPrimitives.WriteUInt32BigEndian(bytes, (uint)length);
-            Span<byte> header = stackalloc byte[sizeof(uint)];
-            for (int attempt = 0; ; attempt++)
+            long started = Stopwatch.GetTimestamp();
+            try
             {
-                try
+                using var frame = new MemoryStream();
+                frame.Position = sizeof(uint);
+                using (var writer = new BinaryWriter(frame, Encoding.UTF8, leaveOpen: true)) encode(writer);
+                long length = frame.Length - sizeof(uint);
+                if (length > MaxFrame) throw new InvalidDataException("AutoStone GPU request exceeds the frame limit.");
+                var bytes = frame.GetBuffer();
+                BinaryPrimitives.WriteUInt32BigEndian(bytes, (uint)length);
+                Span<byte> header = stackalloc byte[sizeof(uint)];
+                for (int attempt = 0; ; attempt++)
                 {
-                    var stream = (clients.Value ??= Connect()).GetStream();
-                    stream.Write(bytes.AsSpan(0, (int)frame.Length));
-                    stream.ReadExactly(header);
-                    uint size = BinaryPrimitives.ReadUInt32BigEndian(header);
-                    if (size is 0 or > MaxFrame)
-                        throw new InvalidDataException("Invalid AutoStone GPU response frame length.");
-                    var payload = new byte[size];
-                    stream.ReadExactly(payload);
-                    return payload;
+                    try
+                    {
+                        var stream = (clients.Value ??= Connect()).GetStream();
+                        stream.Write(bytes.AsSpan(0, (int)frame.Length));
+                        stream.ReadExactly(header);
+                        uint size = BinaryPrimitives.ReadUInt32BigEndian(header);
+                        if (size is 0 or > MaxFrame)
+                            throw new InvalidDataException("Invalid AutoStone GPU response frame length.");
+                        var payload = new byte[size];
+                        stream.ReadExactly(payload);
+                        return payload;
+                    }
+                    catch (Exception error) when (error is IOException or SocketException or OperationCanceledException)
+                    {
+                        ResetConnection();
+                        if (attempt == 1) throw;
+                    }
+                    catch (InvalidDataException)
+                    {
+                        ResetConnection();
+                        throw;
+                    }
                 }
-                catch (Exception error) when (error is IOException or SocketException or OperationCanceledException)
-                {
-                    ResetConnection();
-                    if (attempt == 1) throw;
-                }
-                catch (InvalidDataException)
-                {
-                    ResetConnection();
-                    throw;
-                }
+            }
+            finally
+            {
+                Interlocked.Increment(ref modelCalls);
+                Interlocked.Add(ref modelTicks, Stopwatch.GetTimestamp() - started);
             }
         }
 

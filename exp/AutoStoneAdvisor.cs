@@ -65,6 +65,7 @@ internal static partial class TurnValueExperiment
         {
             string type = req?.Type?.ToLowerInvariant();
             if (req == null || type == "ping") return new { ok = true, type = "pong" };
+            model.ResetModelTiming();
             bool choiceRequest = req.PendingChoice || type == "choose";
             if (plan != null && !KeepLivePlan(plan, req, type, choiceRequest))
                 plan = null;
@@ -123,6 +124,8 @@ internal static partial class TurnValueExperiment
                 double logit = model.EvaluateValues([state], [log.Recent()])[0];
                 double prob = ScoreToProb(logit);
                 return new { ok = true, type = "winrate", model = label, elapsedMs = sw.ElapsedMilliseconds,
+                    modelMs = Math.Round(model.ModelMs, 1), modelCalls = model.ModelCalls,
+                    simMs = Math.Max(0, sw.ElapsedMilliseconds - (long)Math.Round(model.ModelMs)),
                     winProb = prob, neuralWinProb = prob, logit, source = "autostone_value",
                     posterior, warnings = warnings.Distinct().ToArray() };
             }
@@ -149,6 +152,8 @@ internal static partial class TurnValueExperiment
                 {
                     ok = true, type = "advise", lethal = false, rerankerChanged = false, drawFirstReordered = false,
                     model = label, elapsedMs = sw.ElapsedMilliseconds, nodes = 0, planReused = true,
+                    modelMs = Math.Round(model.ModelMs, 1), modelCalls = model.ModelCalls,
+                    simMs = Math.Max(0, sw.ElapsedMilliseconds - (long)Math.Round(model.ModelMs)),
                     line = renderedPlan,
                     candidates = new[] { new { step = renderedPlan[0], score = Math.Round(cached.Score, 4),
                         delta = 0d, winProb = Math.Round(cached.WinProb, 4), winrateDelta = 0d } },
@@ -220,6 +225,8 @@ internal static partial class TurnValueExperiment
             {
                 ok = true, type = "advise", lethal, rerankerChanged = false, drawFirstReordered = false,
                 model = label, elapsedMs = sw.ElapsedMilliseconds, nodes = result?.Visits.Sum() ?? 0, planReused = false,
+                modelMs = Math.Round(model.ModelMs, 1), modelCalls = model.ModelCalls,
+                simMs = Math.Max(0, sw.ElapsedMilliseconds - (long)Math.Round(model.ModelMs)),
                 line = rendered, candidates, winProb, neuralWinProb, neuralLogit = rootValue,
                 posterior, warnings = warnings.Distinct().ToArray()
             };

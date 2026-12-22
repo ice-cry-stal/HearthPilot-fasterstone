@@ -136,15 +136,25 @@ def prepare_policy_rows(rows, cfg, global_strip_ids=frozenset()):
     return prepared
 
 
+def strict_value_history(cfg):
+    return (cfg.history_mode == "none" and cfg.mask_hand_age and cfg.mask_eot_dead_features
+            and cfg.eot_mask_version == 3)
+
+
 def prepare_value_rows(rows, cfg, tag406_id=0, *, global_strip_ids=frozenset(), eot_strip_ids=None):
     version = getattr(cfg, "eot_mask_version", 1)
     strip_global = bool(global_strip_ids) or version == 3
     if not cfg.mask_eot_dead_features and not strip_global:
         return rows
     prepared = []
+    skip_burns = strict_value_history(cfg)
     for row in rows:
         meta = row["ev_meta"]
-        mask_eot = cfg.mask_eot_dead_features and len(meta) and meta[-1][0] == 6 and meta[-1][1] == 1
+        n = len(meta)
+        if skip_burns:
+            while n and meta[n - 1][0] == 13:
+                n -= 1
+        mask_eot = cfg.mask_eot_dead_features and n and meta[n - 1][0] == 6 and meta[n - 1][1] == 1
         if mask_eot:
             row = mask_eot_dead_features_row(row, tag406_id, version=version, strip_ids=eot_strip_ids,
                                              global_strip_ids=global_strip_ids)

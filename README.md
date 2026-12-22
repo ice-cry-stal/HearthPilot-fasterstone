@@ -118,7 +118,10 @@ python exp/eval_autostone.py --analyze-only data/paired.jsonl
 | `client/` | 官方日志读取、只读建议浮窗及单元测试 |
 | `exp/decks/` | 归档的牌组子集 |
 | `tests/r11-speed-client/` | 二进制推理客户端的协议夹具 |
+| `scenarios/` | 可复现的模拟与协议场景 |
+| `checkpoints/` | 本地模型检查点（不纳入版本控制） |
 | `docs/` | 研究记录、开发计划和归档基准报告 |
+| `docs/guides/` | [功能介绍](docs/guides/功能介绍.docx)、[训练流程](docs/guides/训练流程.docx)、[云端实验完成回调](docs/guides/云端实验完成回调.md)、[云端训练机器与吞吐记录](docs/guides/云端训练机器与吞吐记录.md) |
 
 本项目用于本地模拟、可复现研究和获授权数据的分析。作者已用 `v6` 打上传说。离线模拟器、神经搜索、训练与评测框架，以及使用官方日志的只读建议浮窗均已开源，项目中不包含最终输入执行与点击操作层。请遵守游戏规则和平台条款。Hearthstone 与 Blizzard 商标归各自权利人所有。本项目独立于 Blizzard Entertainment。
 
