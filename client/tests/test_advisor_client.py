@@ -1058,6 +1058,54 @@ class AdvisorClientTests(unittest.TestCase):
                 self.assertFalse(tracker.pending_choice["discover_layout"])
                 self.assertIsNone(tracker.advisor_request())
 
+    def test_rewind_reused_choice_entities_keep_updated_card_ids(self):
+        tracker = self.tracker
+        power = "GameState.DebugPrintPower() - "
+        choices = "GameState.DebugPrintEntityChoices() - "
+        for body in (
+            "FULL_ENTITY - Creating ID=102 CardID=TLC_102",
+            "tag=CONTROLLER value=1",
+            "tag=ZONE value=SETASIDE",
+            "FULL_ENTITY - Creating ID=103 CardID=BE_044",
+            "tag=CONTROLLER value=1",
+            "tag=ZONE value=SETASIDE",
+            "FULL_ENTITY - Updating [entityName=Choice id=102 zone=SETASIDE cardId=TLC_102 player=1] CardID=BE_859",
+            "FULL_ENTITY - Updating [entityName=Choice id=103 zone=SETASIDE cardId=BE_044 player=1] CardID=TLC_245",
+        ):
+            tracker.feed_line(power + body)
+        tracker.feed_line(choices + "id=55 Player=Local ChoiceType=GENERAL CountMin=1 CountMax=1")
+        tracker.feed_line(choices + "Entities[0]=[id=102 zone=SETASIDE cardId=TLC_102 player=1]")
+        tracker.feed_line(choices + "Entities[1]=[id=103 zone=SETASIDE cardId=BE_044 player=1]")
+
+        expected = [(102, "BE_859"), (103, "TLC_245")]
+        self.assertEqual(expected, tracker.pending_choice["entities"])
+        request = tracker.advisor_request()
+        self.assertEqual("choose", request["type"])
+        self.assertEqual(expected, [(c["entityId"], c["cardId"]) for c in request["choiceOptions"]])
+
+        tracker.feed_line("GameState.SendChoices() - id=55")
+        tracker.feed_line(power + "TAG_CHANGE Entity=102 tag=ZONE value=HAND")
+        tracker.feed_line(power + "TAG_CHANGE Entity=102 tag=ZONE_POSITION value=3")
+        hand = tracker.build_advise_request()["ownHand"]
+        self.assertEqual("BE_859", next(c["cardId"] for c in hand if c["entityId"] == 102))
+
+    def test_choice_fills_card_id_for_hidden_entity(self):
+        tracker = self.tracker
+        power = "GameState.DebugPrintPower() - "
+        choices = "GameState.DebugPrintEntityChoices() - "
+        tracker.feed_line(power + "FULL_ENTITY - Creating ID=102 CardID=")
+        tracker.feed_line(power + "tag=CONTROLLER value=1")
+        tracker.feed_line(power + "tag=ZONE value=SETASIDE")
+        self.assertEqual("", tracker.entities[102].card_id)
+        tracker.feed_line(choices + "id=55 Player=Local ChoiceType=GENERAL CountMin=1 CountMax=1")
+        tracker.feed_line(choices + "Entities[0]=[id=102 zone=SETASIDE cardId=BE_859 player=1]")
+
+        self.assertEqual("BE_859", tracker.entities[102].card_id)
+        self.assertEqual([(102, "BE_859")], tracker.pending_choice["entities"])
+        request = tracker.advisor_request()
+        self.assertEqual("choose", request["type"])
+        self.assertEqual(["BE_859"], [c["cardId"] for c in request["choiceOptions"]])
+
     def test_live_composite_location_exports_modular_parts_and_updates_signature(self):
         power = "GameState.DebugPrintPower() - "
         for zone, controller, key in (("HAND", 1, "ownHand"), ("PLAY", 1, "ownBoard"), ("PLAY", 2, "enemyBoard")):

@@ -1195,10 +1195,13 @@ class PowerLogTracker:
         if not entity_id:
             return None
         eid = int(entity_id.group(1))
+        entity = self._get_entity(eid)
         card = RE_CHOICE_CARD.search(ref)
-        cid = normalize_card_id(card.group(1) if card else self._get_entity(eid).card_id)
-        if cid:
-            self._get_entity(eid).card_id = cid
+        # Choice references can retain pre-Rewind card IDs after FULL_ENTITY updates.
+        cid = normalize_card_id(entity.card_id)
+        if not cid and card:
+            cid = normalize_card_id(card.group(1))
+            entity.card_id = cid
         if self.pending_choice["type"] == "MULLIGAN":
             choice = self.pending_choice
             player = re.search(r"\bplayer=(\d+)\b", ref)
