@@ -93,6 +93,23 @@ dotnet exp/bin/Release/net10.0/Experiment.dll autostone-rollout model=gpu:127.0.
 python exp/train_autostone.py exit --init checkpoints/hearthpilot-r12a-eotv3-mild-18k.pt --offline-dirs data/rollouts --out data/exit-v3 --device cuda --bf16 --iterations 1 --mask-eot-dead-features --eot-mask-version 3
 ~~~
 
+### Optional cross-game batching and Windows shared memory
+
+The default is synchronous TCP. For concurrent games in one process, add `--async-batch --fast-batch 512` to the CUDA server above. Add `async_batch=1 async_games=128 target_batch=256 coalesce_us=1500` to `autostone-rollout`, `autostone-duel` or `autostone-fair-label`. The three numeric settings shown are the defaults. `workers` limits concurrent simulation work and `async_games` limits games in flight (1–2048). Each model slot queues policy and value separately. A queue flushes when it reaches its target (1–1024 rows), its timer expires or all active games are waiting for inference.
+
+On a single Windows machine, add `--enable-shm` to the server and `ipc=shm slim_wire=1 nn_dedup=1` to the worker. Each channel has two 16 MiB cells. To pack slim frames for history-free models directly into pinned memory, run `python exp/autostone_native_validate.py --build` once in an x64 VS Developer PowerShell using the inference environment. Python decodes frames when the extension is unavailable.
+
+Fast sampling rescores near ties with FP32 CUDA graphs, which can change the top action compared with BF16. For parity tests across concurrency settings, use `--stable-sampling` on the server, `deterministic_search=1` on the worker and fixed seeds and search budgets.
+
+For history-free v3 sampling on Windows, use the following options together to stage columns directly in pinned memory.
+
+| Process | Options |
+| --- | --- |
+| CUDA server | `--enable-shm --fast-sampling --async-batch --fast-batch 1024 --shm-slots 4 --padded-coarse --fast-dtype fp16` |
+| Offline worker | `ipc=shm slim_wire=1 wire_layout=tensor async_batch=1 async_games=512 target_batch=512 nn_dedup=1` |
+
+The defaults remain `wire_layout=slim`, two slots and BF16 for mixed precision. Tensor channels use 2–4 cells of 18 MiB each. Frames exceeding 64 cards, tokens or actions use the original wire format. With `--padded-coarse`, the server groups the in-range rows into one CUDA graph per model and operation and runs oversized rows eagerly. FP16 retains FP32 token projections and final policy scoring, with FP32 recovery for nonfinite outputs. Stable sampling requires BF16 and its original shapes, so it rejects both FP16 and padded coarse execution.
+
 ## Paired evaluation
 
 Use the server's two checkpoint slots for a seat-swapped duel. Two hundred seeds produce 400 games. A fixed deck pool, seed window, search budget, and seat assignment make comparisons between arms meaningful. Create the `data/` directory before writing results.

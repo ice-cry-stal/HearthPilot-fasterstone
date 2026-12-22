@@ -6,7 +6,7 @@ from fractions import Fraction
 import json
 import math
 from pathlib import Path
-from shutil import copyfileobj
+from shutil import copyfileobj, which
 from statistics import mean, stdev
 import subprocess
 import sys
@@ -14,18 +14,57 @@ from tempfile import TemporaryFile
 import time
 
 EXP = Path(__file__).resolve().parent
+DEFAULT_DOTNET = Path.home() / (".dotnet/dotnet.exe" if sys.platform == "win32" else ".dotnet/dotnet")
+if not DEFAULT_DOTNET.is_file():
+    DEFAULT_DOTNET = Path(which("dotnet") or DEFAULT_DOTNET)
+
+
+def default_worker(snapshot):
+    worker = EXP / "bin" / snapshot / "Experiment.dll"
+    return worker if worker.is_file() else EXP / "bin/Release/net10.0/Experiment.dll"
+
+
+DEFAULT_WORKER = default_worker("snap-v8-3")
+LOCKED_SEED_START = 7_000_000
 Z95 = 1.959964
 OPTIONAL_SEARCH_DEFAULTS = dict(q_agg="max", q_norm="none", q_norm_eps=0.01,
                                 reply_mode="neural", reply_gate="always", reply_nodes=48,
                                 reply_beta=0.25, reply_blend=1.0, reply_update_q=0,
                                 eot_eval="neural", eot_h_lambda=0.0, v63_unistone=None, v63_hmix=None,
                                 v63_nscale=None, v63_tf_blend=None, delta_v_beta=0.0,
-                                sibling_log="off", sibling_teacher="none", end_turn_completion=0)
+                                sibling_log="off", sibling_teacher="none", end_turn_completion=0, nn_dedup=0,
+                                slim_wire=0, async_batch=0, async_games=128, ipc="tcp", target_batch=256,
+                                coalesce_us=1500, wire_layout="slim", shm_slots=2, fasterstone_fastpath=0, idle_batch=0)
+
+
+def validate_dev_seed_range(first, count, *, allow_locked_test_seeds=False):
+    if type(first) is not int or type(count) is not int:
+        raise ValueError("Expected integer seeds and counts")
+    end = first + count
+    if count < 1 or first < -(2**31) or end > 2**31:
+        raise ValueError("Expected a nonempty range of signed 32-bit seeds")
+    if not allow_locked_test_seeds and (first < 0 or end > LOCKED_SEED_START):
+        raise ValueError(f"Seed range [{first}, {end}) exceeds development range [0, {LOCKED_SEED_START}). "
+                         "Use --allow-locked-test-seeds to override.")
+
+
+def check_seed_args(parser, args, *ranges):
+    for first, count in ranges:
+        try:
+            validate_dev_seed_range(first, count, allow_locked_test_seeds=args.allow_locked_test_seeds)
+        except ValueError as error:
+            parser.error(str(error))
+
+
+def add_worker_options(parser):
+    parser.add_argument("--dotnet", type=Path, default=DEFAULT_DOTNET)
+    parser.add_argument("--worker", type=Path, default=DEFAULT_WORKER)
+    parser.add_argument("--deck-schedule", choices=("legacy", "balanced"), default="legacy")
 
 
 def add_runtime_options(parser):
-    parser.add_argument("--dotnet", type=Path, default=Path.home() / ".dotnet/dotnet.exe")
-    parser.add_argument("--worker", type=Path, default=EXP / "bin/snap-v8-3/Experiment.dll")
+    add_worker_options(parser)
+    parser.add_argument("--allow-locked-test-seeds", action="store_true")
     parser.add_argument("--device", default="cuda")
     parser.add_argument("--port", type=int, default=0)
     parser.add_argument("--bf16", action=argparse.BooleanOptionalAction, default=True)
@@ -44,6 +83,25 @@ def add_search_options(parser):
 
 
 def add_reply_search_options(parser):
+    parser.add_argument("--async-batch", type=int, nargs="?", const=1, choices=(0, 1),
+                        help="Batch requests across concurrent games in each worker process.")
+    parser.add_argument("--async-games", type=int, help="Concurrent games per process (1..2048).")
+    parser.add_argument("--fasterstone-fastpath", type=int, nargs="?", const=1, choices=(0, 1),
+                        help="Enable FasterStone simulation optimizations for offline sampling.")
+    parser.add_argument("--target-batch", type=int, help="Flush a queue at this many rows (1..1024).")
+    parser.add_argument("--idle-batch", type=int, help="Flush earlier when IPC is idle (0 uses target-batch).")
+    parser.add_argument("--wire-layout", choices=("slim", "tensor"))
+    parser.add_argument("--shm-slots", type=int, choices=(2, 3, 4))
+    parser.add_argument("--fast-batch", type=int, choices=(32, 64, 128, 256, 512, 1024))
+    parser.add_argument("--fast-coalesce-us", type=int, default=0,
+                        help="Maximum GPU server batching delay across clients in microseconds.")
+    parser.add_argument("--padded-coarse", action="store_true")
+    parser.add_argument("--fast-dtype", choices=("bf16", "fp16"), default="bf16")
+    parser.add_argument("--coalesce-us", type=int, help="Maximum batching delay in microseconds.")
+    parser.add_argument("--ipc", choices=("tcp", "shm"))
+    parser.add_argument("--slim-wire", type=int, nargs="?", const=1, choices=(0, 1))
+    parser.add_argument("--nn-dedup", type=int, nargs="?", const=1, choices=(0, 1),
+                        help="Reuse exact neural evaluations within a turn (default 0).")
     parser.add_argument("--q-agg", choices=("max", "mean", "world2max", "world2max_lethal"))
     parser.add_argument("--q-norm", choices=("none", "minmax"))
     parser.add_argument("--q-norm-eps", type=positive_finite_float)
@@ -185,13 +243,14 @@ def has_deck_swaps(rows):
     return len(next(iter(rows), ())) == 3
 
 
-def read_results(path):
+def read_results(path, *, allow_locked_test_seeds=False):
     rows = {}
     with path.open(encoding="utf-8-sig") as stream:
         for line in stream:
             if not line.strip():
                 continue
             row = json.loads(line)
+            validate_dev_seed_range(row["Seed"], 1, allow_locked_test_seeds=allow_locked_test_seeds)
             key = row["Seed"], row["Seat"]
             deck_swap = row.get("DeckSwap")
             if rows and has_deck_swaps(rows) != (deck_swap is not None):
@@ -338,7 +397,7 @@ def main():
     parser.add_argument("--first", type=int, default=6800000)
     parser.add_argument("--seeds", type=int, default=200)
     parser.add_argument("--swap-decks", type=int, choices=(0, 1), default=0,
-                        help="Play both deck assignments in both seats for four games per seed.")
+                        help="Play both deck assignments in both seats for four games per seed (default 0).")
     parser.add_argument("--workers", type=int, default=24)
     parser.add_argument("--procs", type=int, default=8,
                         help="Number of parallel Experiment.dll shard processes (clamped to seeds and workers).")
@@ -350,6 +409,8 @@ def main():
     args = parser.parse_args()
     if args.procs < 1:
         parser.error("--procs must be positive")
+    baseline = (read_results(args.baseline, allow_locked_test_seeds=args.allow_locked_test_seeds)
+                if args.baseline is not None else None)
     seconds = None
     if args.analyze_only is not None:
         path = args.analyze_only
@@ -358,6 +419,7 @@ def main():
             parser.error("--ckpt requires --out")
         if min(args.seeds, args.workers) < 1:
             parser.error("--seeds and --workers must be positive")
+        check_seed_args(parser, args, (args.first, args.seeds))
         from train_autostone import gpu_server, worker_command
 
         path = args.out.resolve()
@@ -391,8 +453,8 @@ def main():
     destination = Path(f"{args.out or path}.summary.json")
     if args.analyze_only is not None and destination.is_file():
         seconds = json.loads(destination.read_text(encoding="utf-8")).get("seconds")
-    baseline = read_results(args.baseline) if args.baseline is not None else None
-    summary = summarize(read_results(path), baseline, seconds)
+    baseline = read_results(args.baseline, allow_locked_test_seeds=args.allow_locked_test_seeds) if args.baseline is not None else None
+    summary = summarize(read_results(path, allow_locked_test_seeds=args.allow_locked_test_seeds), baseline, seconds)
     if args.analyze_only is None and args.swap_decks and not summary.get("swap_decks"):
         raise RuntimeError("Worker did not return DeckSwap records for --swap-decks 1")
     destination.parent.mkdir(parents=True, exist_ok=True)

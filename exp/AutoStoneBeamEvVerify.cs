@@ -33,6 +33,7 @@ internal static partial class TurnValueExperiment
             }
             Reject("sibling_log", "first");
             Reject("sibling_log", "all");
+            Reject("passive_capture", "2");
             Reject("clock_mode", "add");
             Reject("clock_mode", "only");
             Reject("reply_mode", "trunc_crn");
@@ -71,6 +72,8 @@ internal static partial class TurnValueExperiment
                 Parse(("ev_rerank_top", "6"), ("ev_worlds", "1"), ("eot_eval", "delta")) is
                     { EvRerankTop: 6, EvWorlds: 1, EotEval: "delta" },
                 "Unexpected Gumbel EV defaults or bounds.");
+            Require(!gumbel.PassiveCapture && Parse(("passive_capture", "0")) == gumbel &&
+                Parse(("passive_capture", "1")).PassiveCapture, "Unexpected passive capture defaults.");
             Require(!gumbel.EndTurnCompletion && Parse(("end_turn_completion", "1"), ("ev_rerank_top", "4"),
                 ("ev_rerank_rollout", "1"), ("ev_pick", "softmax"), ("two_layer", "0"),
                 ("eot_eval", "neural"), ("record_policy", "1")).EndTurnCompletion,
@@ -1142,6 +1145,85 @@ internal static partial class TurnValueExperiment
                     card.Cost, 0, HistoryPaymentKind.Play, payment));
                 history.Append(new CardPlayedFact(history.Sequence, turn, player.Id, player.Opponent.Id, card.Id,
                     history.Definition(card.Card), card.Card, true, payment, card.Cost));
+            }
+        });
+
+        Verify("fair_proposal_sampling", () =>
+        {
+            var game = Fixture();
+            for (int i = 0; i < 5; i++) Ready(game.CurrentPlayer);
+            var known = new Dictionary<string, int> { ["CS2_182"] = game.CurrentPlayer.DeckZone.Count };
+            var view = Fair(game, 1, 0, known);
+            var sampled = view.FingerprintGame.CloneExact(history: true);
+            Add(sampled.CurrentPlayer.Opponent, "CS2_029", Zone.HAND);
+            var root = view.WithSampledWorld(sampled);
+            var tasks = LegalTasks(sampled);
+            Require(tasks.Length == 6 && root.Facts.Opponent.Hand.Single() == null &&
+                root.Facts.OwnDeckKnowledge["CS2_182"] == known["CS2_182"], "Bad projected proposal root.");
+            var (policy, _) = Policy(sampled, gumbel with { RolloutTemp = 0 }, new BeamVerifyEvaluator(), []);
+            GumbelSearchSnapshot snapshot = null;
+            policy.ObserveGumbel = captured => snapshot = captured;
+            var result = policy.ChooseGumbelSearch(sampled, tasks, 0, new float[tasks.Length], false, false,
+                proposalRoot: root);
+            var siblings = FairSiblingPlans(snapshot, result, 4, new Random(1));
+            Require(snapshot.Root == root && siblings.Length == 4 && siblings[0].RootIndex == result.Chosen &&
+                siblings.Select(s => s.Lane.Path[0]).Distinct().Count() == 4 &&
+                siblings.All(s => Near(s.ProposalProb, 1.0 / 6) && s.Lane.State.Facts.Opponent.Hand.All(c => c == null)) &&
+                siblings.Take(3).All(s => s.InclusionProb == 1) && siblings[3].Rank is >= 4 and <= 6 &&
+                Near(siblings[3].InclusionProb, 1.0 / 3), "Invalid incumbent, finalists or active-root sample.");
+            var pair = FairFirstActions(snapshot, result, 2, new Random(1));
+            Require(pair.Length == 2 && pair[0].RootIndex == result.Chosen && pair[1].RootIndex != result.Chosen &&
+                pair[1].Rank is 2 or 3 && pair[1].InclusionProb == 0.5, "Invalid challenger or inclusion probability.");
+        });
+
+        Verify("passive_capture_observer_neutrality", () =>
+        {
+            var game = Fixture();
+            Ready(game.CurrentPlayer);
+            Ready(game.CurrentPlayer);
+            var model = new BeamVerifyEvaluator
+            {
+                Prior = (_, _, a) => a.ActionType == AutoEnd ? -5 : 0,
+                Value = (_, history) => history.Count(e => e.SourceCardId == "CS2_182")
+            };
+            foreach (string mode in new[] { "gumbel", "beam_ev" })
+            {
+                var baseline = Run(mode, false);
+                var captured = Run(mode, true);
+                Require(baseline.Equals(captured) && baseline.Reused == 1 &&
+                    (mode == "beam_ev" || baseline.Rerank != null),
+                    $"Passive {mode} logging changed a decision, rerank or plan reuse. Baseline {baseline}, captured {captured}.");
+            }
+
+            (BotAction First, BotAction Second, double Q, int Visits, AutoRerankSummary Rerank, int Reused)
+                Run(string mode, bool capture)
+            {
+                var options = new Dictionary<string, string>
+                {
+                    ["search_mode"] = mode, ["rollout_k"] = "8", ["plan_reuse"] = "1",
+                    ["rollout_temp"] = "0", ["ev_rerank_top"] = mode == "gumbel" ? "4" : "0"
+                };
+                if (capture) options["passive_capture"] = "1";
+                var live = game.CloneExact(history: true);
+                var (policy, trace) = Policy(live, AutoSearch(options), model, []);
+                policy.TrackLastRerank = true;
+                var candidates = new List<AutoTurnCandidate>();
+                Action<AutoTurnCandidate> collect = capture ? candidates.Add : null;
+                double q = double.NaN;
+                int visits = 0;
+                var legal = Legal(live, 0);
+                var first = policy.Choose(live, legal, capture, collect, (score, n) => (q, visits) = (score, n));
+                var move = BotAction.From(first);
+                var rerank = policy.LastRerank;
+                trace.BeforeTask(live, legal, first, record: capture);
+                Apply(live, first);
+                trace.AfterTask(live);
+                if (capture)
+                    Require(candidates.Count > 0 && trace.Steps.Single().SearchVisits?.Sum() > 0,
+                        $"Missing passive {mode} candidate or search statistics.");
+                trace.BeforeDecision(live);
+                var second = policy.Choose(live, Legal(live, 1), capture, collect);
+                return (move, BotAction.From(second), q, visits, rerank, policy.PlanReuseHits);
             }
         });
 

@@ -93,6 +93,23 @@ dotnet exp/bin/Release/net10.0/Experiment.dll autostone-rollout model=gpu:127.0.
 python exp/train_autostone.py exit --init checkpoints/hearthpilot-r12a-eotv3-mild-18k.pt --offline-dirs data/rollouts --out data/exit-v3 --device cuda --bf16 --iterations 1 --mask-eot-dead-features --eot-mask-version 3
 ~~~
 
+### 可选的跨局合批与 Windows 共享内存
+
+默认使用同步 TCP。要在单个进程中跨局合批，给上面的 CUDA 服务加上 `--async-batch --fast-batch 512`，给 `autostone-rollout`、`autostone-duel` 或 `autostone-fair-label` 加上 `async_batch=1 async_games=128 target_batch=256 coalesce_us=1500`。这三个数是默认值。`workers` 限制同时执行模拟的线程数，`async_games` 限制在途对局数（1–2048）。每个模型槽的策略和估值分别排队，达到目标行数（1–1024）、等待超时或所有对局都在等待推理时立即发送。
+
+同机 Windows 可给服务加 `--enable-shm`，给工作进程加 `ipc=shm slim_wire=1 nn_dedup=1`。每个通道有两个 16 MiB 缓冲区。首次使用时，在 x64 VS Developer PowerShell 中用推理环境的 Python 运行 `python exp/autostone_native_validate.py --build`，即可将无历史模型的 slim 帧直接打包到锁页内存。缺少扩展时仍可通过 Python 解析帧。
+
+快速模式对接近并列的策略动作使用 FP32 CUDA Graph 重新评分，首选动作可能与 BF16 不同。要验证不同并发设置的输出一致性，给服务加 `--stable-sampling`，给工作进程加 `deterministic_search=1`，并固定种子和搜索预算。
+
+在 Windows 上使用无历史的 v3 模型时，下面这组参数可将共享内存中的张量列直接写入锁页内存。
+
+| 进程 | 参数 |
+| --- | --- |
+| CUDA 服务 | `--enable-shm --fast-sampling --async-batch --fast-batch 1024 --shm-slots 4 --padded-coarse --fast-dtype fp16` |
+| 离线工作进程 | `ipc=shm slim_wire=1 wire_layout=tensor async_batch=1 async_games=512 target_batch=512 nn_dedup=1` |
+
+默认仍用 `wire_layout=slim`、双缓冲和 BF16 混合精度。张量通道支持 2–4 个槽，每槽 18 MiB。牌组、已打出的牌、实体或动作任一列超过 64 项时，该帧沿用原协议。`--padded-coarse` 将同一模型、同一操作的批内有效行合为一张 CUDA 图，超限行单独运行常规推理。FP16 模式下，实体输入投影和策略末层保留 FP32 精度，出现非有限输出时用 FP32 重算。稳定采样只接受原分桶和 BF16。
+
 ## 配对评测
 
 使用推理服务的两个检查点槽位进行先后手互换对局。200 个种子对应 400 局。比较消融组时，固定牌组池、种子范围、搜索预算和先后手设置。写入评测结果前请先建立 `data/` 目录。
