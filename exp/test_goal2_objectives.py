@@ -607,7 +607,7 @@ def test_crossed_deck_bias_and_partial_seeds():
                                          ("autostone-duel", "primary_deck=防战"),
                                          ("autostone-hp-probe-mine", "seeds=1")])
 def test_swap_decks_rejects_asymmetric_modes(tmp_path, mode, option):
-    with pytest.raises(RuntimeError, match="swap_decks=1.*mine_hp_probe.*primary_decks"):
+    with pytest.raises(RuntimeError, match="swap_decks=1.*primary_deck.*primary_decks.*autostone-hp-probe-mine"):
         trainer.run_worker([trainer.DEFAULT_DOTNET, WORKER, mode, "swap_decks=1", option,
                             f"out={tmp_path / 'games.jsonl'}"])
 
