@@ -196,3 +196,13 @@ R1/B2 的 2×2 策略与价值互换实验显示，原配组合协同效果明�
 ## 友情链接
 
 - [LINUX DO](https://linux.do/) — 新的理想型社区，真诚、友善、团结、专业的技术交流社区。
+
+## Star History
+
+<a href="https://www.star-history.com/#AmazingAmbudance/HearthPilot&Date">
+ <picture>
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=AmazingAmbudance/HearthPilot&type=Date&theme=dark" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=AmazingAmbudance/HearthPilot&type=Date" />
+   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=AmazingAmbudance/HearthPilot&type=Date" />
+ </picture>
+</a>
