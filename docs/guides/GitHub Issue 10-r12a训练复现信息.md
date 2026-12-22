@@ -4,7 +4,7 @@
 
 来源：
 
-- Issue：[请教 r12a 完整训练配方与数据规模，方便复现](https://github.com/AmazingAmbudance/HearthPilot/issues/10)
+- Issue：[请教 r12a 完整训练配方与数据规模，方便复现](https://github.com/ice-cry-stal/HearthPilot-fasterstone-fixes/issues/10)
 - 回复作者：`AmazingAmbudance`
 - 抓取时间：2026-12-22
 - 资料性质：项目维护者的经验账本和量级说明，未由本仓库独立复算
