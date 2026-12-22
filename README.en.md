@@ -133,9 +133,10 @@ In a focused single-deck Egg Warrior evaluation, `v6 vs v5` reached **81.25%** (
 
 ## Recent Updates on `dev`
 
-- Merged PRs: #4 keeps awakened native-dormant minions awake in live snapshots; #5 syncs minions captured by live Ectoplasm (`CAP_805t`); #6 enables symmetric four-way duels (`swap_decks=1`); #7 guards against fatigue draw loops in ForagingSlyvern (`BE_859`).
+- Merged PRs: #4 keeps awakened native-dormant minions awake in live snapshots; #5 syncs minions captured by live Ectoplasm (`CAP_805t`); #6 enables symmetric four-way duels (`swap_decks=1`); #7 guards against fatigue draw loops in ForagingSlyvern (`BE_859`); #9 adds a lossless search-sampling speedup stack (async cross-game batching, NN dedup, slim/tensor SHM wire, FasterStone fast path, binary shards and an optional Rust + LibTorch CUDA Graph server); #11 honors legal enemy-minion attack targets when a newly played minion gains Rush despite a stale `EXHAUSTED` tag.
 - Fixed #2: overload locks are capped at refreshed `BaseMana`. `ClearWeapons` tracks the weapon entity ID, not the hero ID, with snapshot validation. Weapons now support a dynamic `Weapon.HasDeathrattle` override. See `ManaWeaponProof` for regression coverage.
 - Fixed #3: once `EndCurrentTaskList` settles, ready Discover, Choose and Mulligan requests can bypass an open `BLOCK_START`. Added a regression test.
+- Fixed #8: prevents stale pre-Rewind bracketed `cardId` values in `DebugPrintEntityChoices()` from overwriting updated entity card IDs. Added regression tests.
 - #1 (mulligan prior / Firestone): `Turn0Samples` already models Seat 1 (4 cards) and Seat 2 (5 cards), with `mull_draws=16` during search. Fixed-policy B2 vs R1 ablations suggest protecting the `Turn0` head during policy updates helps (~+0.74 to +1.06 pp).
 
 ## `v6.2.3` Research Progress
